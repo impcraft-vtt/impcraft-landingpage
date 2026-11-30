@@ -1,113 +1,113 @@
 <main class="col" style="max-width:1000px">
-  <div class="head"><h1 class="lp-h1 ts">Verwaltung</h1><span class="ts" style="font-size:14px;font-style:italic;color:#C9C1AE">Nur für den Spielleiter · Änderungen gelten sofort für alle</span></div>
+  <div class="head"><h1 class="lp-h1 ts">{{localize "LP.Verwaltung"}}</h1><span class="ts" style="font-size:14px;font-style:italic;color:#C9C1AE">{{localize "LP.NurFuerDenSpielleiterAenderungen"}}</span></div>
   <div role="tablist" style="display:flex;gap:10px;flex-wrap:wrap">
     {{#each tabs}}<div role="tab" tabindex="0" class="navb small {{#if active}}on{{/if}}" data-action="lpTab" data-tab="{{key}}">{{label}}</div>{{/each}}
   </div>
 
   {{#if is.general}}
   <form class="frame" data-admin-form="general" onsubmit="return false">
-    <h3 class="cap" style="margin-bottom:12px">Kampagne</h3>
+    <h3 class="cap" style="margin-bottom:12px">{{localize "LP.Kampagne"}}</h3>
     <div class="form-grid">
-      <label for="lp-ct">Kampagnentitel</label><input id="lp-ct" type="text" name="campaignTitle" value="{{s.campaignTitle}}" placeholder="Leer = Name der Welt">
-      <span>Schreibweise</span><label><input type="checkbox" name="titleUppercase" {{#if s.titleUppercase}}checked{{/if}}> in Großbuchstaben</label>
-      <span>Beim Login</span><label><input type="checkbox" name="autoOpen" {{#if s.autoOpen}}checked{{/if}}> Landingpage für Spieler automatisch öffnen</label>
-      <label for="lp-bg">Chronik-Zeile (SL)</label><input id="lp-bg" name="bylineGm" type="text" value="{{s.bylineGm}}" placeholder="z. B. Aus den Chroniken des Erzählers">
-      <label for="lp-bp">Chronik-Zeile (Spieler)</label><input id="lp-bp" name="bylinePlayer" type="text" value="{{s.bylinePlayer}}" placeholder="Aus dem Tagebuch von {name}, {klasse}">
-      <label for="lp-gi">Bild des SL bei Notizen</label><span style="display:flex;gap:8px;align-items:center">{{#if s.gmNoteImage}}<img src="{{s.gmNoteImage}}" alt="" style="width:36px;height:36px;object-fit:cover;border:1px solid rgba(201,161,90,.5)">{{/if}}<input id="lp-gi" name="gmNoteImage" type="text" value="{{s.gmNoteImage}}" placeholder="leer = Foundry-Avatar" style="flex:1"><button type="button" class="textbtn" data-action="browseGmImage">Bild …</button></span>
+      <label for="lp-ct">{{localize "LP.Kampagnentitel"}}</label><input id="lp-ct" type="text" name="campaignTitle" value="{{s.campaignTitle}}" placeholder="{{localize "LP.LeerNameDerWelt"}}">
+      <span>{{localize "LP.Schreibweise"}}</span><label><input type="checkbox" name="titleUppercase" {{#if s.titleUppercase}}checked{{/if}}> {{localize "LP.InGrossbuchstaben"}}</label>
+      <span>{{localize "LP.BeimLogin"}}</span><label><input type="checkbox" name="autoOpen" {{#if s.autoOpen}}checked{{/if}}> {{localize "LP.LandingpageFuerSpielerAutomatischOeffnen"}}</label>
+      <label for="lp-bg">{{localize "LP.ChronikZeileSL"}}</label><input id="lp-bg" name="bylineGm" type="text" value="{{s.bylineGm}}" placeholder="{{localize "LP.ZBAusDenChroniken"}}">
+      <label for="lp-bp">{{localize "LP.ChronikZeileSpieler"}}</label><input id="lp-bp" name="bylinePlayer" type="text" value="{{s.bylinePlayer}}" placeholder="{{localize "LP.AusDemTagebuchVon"}}">
+      <label for="lp-gi">{{localize "LP.BildDesSLBeiNotizen"}}</label><span style="display:flex;gap:8px;align-items:center">{{#if s.gmNoteImage}}<img src="{{s.gmNoteImage}}" alt="" style="width:36px;height:36px;object-fit:cover;border:1px solid rgba(201,161,90,.5)">{{/if}}<input id="lp-gi" name="gmNoteImage" type="text" value="{{s.gmNoteImage}}" placeholder="{{localize "LP.LeerFoundryAvatar"}}" style="flex:1"><button type="button" class="textbtn" data-action="browseGmImage">{{localize "LP.Bild"}}</button></span>
     </div>
-    <h3 class="cap" style="margin:20px 0 10px">Menüpunkte</h3>
+    <h3 class="cap" style="margin:20px 0 10px">{{localize "LP.Menuepunkte"}}</h3>
     <div class="grid3" style="gap:8px">{{#each menu}}<label><input type="checkbox" name="menu.{{key}}" {{#if on}}checked{{/if}}> {{label}}</label>{{/each}}</div>
-    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">Speichern</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">{{localize "LP.Speichern"}}</div></div>
   </form>
   {{/if}}
 
   {{#if is.start}}
   <form class="frame" data-admin-form="start" onsubmit="return false">
-    <h3 class="cap" style="margin-bottom:12px">Aktuelles Kapitel</h3>
+    <h3 class="cap" style="margin-bottom:12px">{{localize "LP.AktuellesKapitel"}}</h3>
     {{#if chapters.length}}
     <div class="form-grid" style="align-items:start">
-      <label for="lp-ch">Kapitel</label>
-      <div style="display:flex;gap:10px"><select id="lp-ch" name="currentChapter">{{#each chapters}}<option value="{{id}}" {{#if current}}selected{{/if}}>{{label}} · {{name}}</option>{{/each}}</select><button type="button" class="chip" data-action="addChapter">+ Neues Kapitel</button></div>
-      <label for="lp-cl">Bezeichnung</label><input id="lp-cl" type="text" name="chapterLabel" value="{{current.label}}" placeholder="z. B. Kapitel I">
-      <label for="lp-cn">Titel</label><input id="lp-cn" type="text" name="chapterName" value="{{current.name}}">
-      <label for="lp-tz">Kapitel-Teaser</label><textarea id="lp-tz" name="chapterTeaser" rows="3">{{current.teaser}}</textarea>
+      <label for="lp-ch">{{localize "LP.Kapitel"}}</label>
+      <div style="display:flex;gap:10px"><select id="lp-ch" name="currentChapter">{{#each chapters}}<option value="{{id}}" {{#if current}}selected{{/if}}>{{label}} · {{name}}</option>{{/each}}</select><button type="button" class="chip" data-action="addChapter">{{localize "LP.NeuesKapitel"}}</button></div>
+      <label for="lp-cl">{{localize "LP.Bezeichnung"}}</label><input id="lp-cl" type="text" name="chapterLabel" value="{{current.label}}" placeholder="{{localize "LP.ZBKapitelI"}}">
+      <label for="lp-cn">{{localize "LP.Titel"}}</label><input id="lp-cn" type="text" name="chapterName" value="{{current.name}}">
+      <label for="lp-tz">{{localize "LP.KapitelTeaser"}}</label><textarea id="lp-tz" name="chapterTeaser" rows="3">{{current.teaser}}</textarea>
     </div>
-    {{else}}<p class="dim" style="margin-bottom:12px">Noch kein Kapitel. <button type="button" class="chip" data-action="addChapter">+ Erstes Kapitel anlegen</button></p>{{/if}}
-    <h3 class="cap" style="margin:20px 0 12px">Termine</h3>
+    {{else}}<p class="dim" style="margin-bottom:12px">{{localize "LP.NochKeinKapitel"}} <button type="button" class="chip" data-action="addChapter">{{localize "LP.ErstesKapitelAnlegen"}}</button></p>{{/if}}
+    <h3 class="cap" style="margin:20px 0 12px">{{localize "LP.Termine"}}</h3>
     <div class="form-grid">
-      <label for="lp-ns">Nächste Sitzung</label><input id="lp-ns" type="text" name="nextSession" value="{{s.nextSession}}" placeholder="z. B. Fr, 5. Dezember · 19 Uhr">
-      <label for="lp-id">Ingame-Datum (überschreibt Kalender)</label><input id="lp-id" type="text" name="ingameDate" value="{{s.ingameDate}}" placeholder="leer = aus Foundry-Kalender{{#if s.calendarDate}}: {{s.calendarDate}}{{/if}}">
-      <label for="lp-mf">Ordner Stimmungsbilder</label><div style="display:flex;gap:10px"><input id="lp-mf" type="text" name="moodFolder" value="{{s.moodFolder}}" placeholder="leer = mitgelieferte Beispielbilder"><button type="button" class="chip" data-action="browseMoods">Wählen …</button></div>
+      <label for="lp-ns">{{localize "LP.NaechsteSitzung"}}</label><input id="lp-ns" type="text" name="nextSession" value="{{s.nextSession}}" placeholder="{{localize "LP.ZBFr5Dezember"}}">
+      <label for="lp-id">{{localize "LP.IngameDatumUeberschreibtKalender"}}</label><input id="lp-id" type="text" name="ingameDate" value="{{s.ingameDate}}" placeholder="{{localize "LP.EmptyFromCalendar"}}{{#if s.calendarDate}}: {{s.calendarDate}}{{/if}}">
+      <label for="lp-mf">{{localize "LP.OrdnerStimmungsbilder"}}</label><div style="display:flex;gap:10px"><input id="lp-mf" type="text" name="moodFolder" value="{{s.moodFolder}}" placeholder="{{localize "LP.LeerMitgelieferteBeispielbilder"}}"><button type="button" class="chip" data-action="browseMoods">{{localize "LP.Waehlen"}}</button></div>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">Speichern</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">{{localize "LP.Speichern"}}</div></div>
   </form>
   <section class="frame">
-    <h3 class="cap" style="margin-bottom:10px">Stimmungsbild (Hintergrund)</h3>
+    <h3 class="cap" style="margin-bottom:10px">{{localize "LP.StimmungsbildHintergrund"}}</h3>
     <div class="grid4" style="gap:10px">
       {{#each moods}}<div role="button" tabindex="0" class="card {{#if active}}sel{{/if}}" data-action="setMood" data-path="{{path}}"><span class="ph wide"><img src="{{path}}" alt=""></span><span class="body" style="font-size:14px;color:#fff">{{name}}</span></div>{{/each}}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap">
-      <span class="dim" style="font-size:13px">„Neu seit der letzten Sitzung“ wird beim Anlegen einer neuen Sitzung automatisch zurückgesetzt.</span>
-      <button type="button" class="chip" data-action="newSessionStart">Jetzt zurücksetzen</button>
+      <span class="dim" style="font-size:13px">{{localize "LP.NeuSeitDerLetztenSitzung"}}</span>
+      <button type="button" class="chip" data-action="newSessionStart">{{localize "LP.JetztZuruecksetzen"}}</button>
     </div>
   </section>
   {{/if}}
 
   {{#if is.sources}}
   <form class="frame" data-admin-form="sources" onsubmit="return false">
-    <h3 class="cap" style="margin-bottom:12px">Datenquellen</h3>
+    <h3 class="cap" style="margin-bottom:12px">{{localize "LP.Datenquellen"}}</h3>
     <div class="form-grid">
-      <label for="lp-co">Chronik-Ordner</label><select id="lp-co" name="chronicleFolder"><option value="">— keiner —</option>{{#each chronicleFolders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-      <label for="lp-lo">Lore-Ordner</label><select id="lp-lo" name="loreFolder"><option value="">— keiner —</option>{{#each loreFolders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-      <label for="lp-ci">Bildordner für die Chronik</label><span style="display:flex;gap:8px"><input id="lp-ci" name="chronicleImageFolder" type="text" value="{{s.chronicleImageFolder}}" placeholder="z. B. worlds/hotdq/chronik-bilder" style="flex:1"><button type="button" class="textbtn" data-action="browseChronicleImages">Ordner …</button></span>
-      <label for="lp-ga">Gruppen-Actor</label><select id="lp-ga" name="groupActor"><option value="">— automatisch —</option>{{#each groups}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+      <label for="lp-co">{{localize "LP.ChronikOrdner"}}</label><select id="lp-co" name="chronicleFolder"><option value="">{{localize "LP.Keiner"}}</option>{{#each chronicleFolders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <label for="lp-lo">{{localize "LP.LoreOrdner"}}</label><select id="lp-lo" name="loreFolder"><option value="">{{localize "LP.Keiner"}}</option>{{#each loreFolders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <label for="lp-ci">{{localize "LP.BildordnerFuerDieChronik"}}</label><span style="display:flex;gap:8px"><input id="lp-ci" name="chronicleImageFolder" type="text" value="{{s.chronicleImageFolder}}" placeholder="{{localize "LP.ZBWorldsHotdqChronik"}}" style="flex:1"><button type="button" class="textbtn" data-action="browseChronicleImages">{{localize "LP.Ordner"}}</button></span>
+      <label for="lp-ga">{{localize "LP.GruppenActor"}}</label><select id="lp-ga" name="groupActor"><option value="">{{localize "LP.Automatisch"}}</option>{{#each groups}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </div>
-    <p class="dim" style="font-size:13px;margin-top:10px">Bildordner: Beim Beitragsbild einer Sitzung kann nur aus diesem Ordner gewählt werden – auch von Spielern ohne Dateibrowser-Recht.</p>
-    <p class="dim" style="font-size:13px;margin-top:6px">Lore: Die Unterordner des Lore-Ordners sind die Kategorien. Namen mit „Gerücht“, „Handout“ oder „Bestiarium“ bekommen die passende Darstellung.</p>
-    <h3 class="cap" style="margin:20px 0 10px">Erkannt</h3>
+    <p class="dim" style="font-size:13px;margin-top:10px">{{localize "LP.BildordnerBeimBeitragsbildEinerSitzung"}}</p>
+    <p class="dim" style="font-size:13px;margin-top:6px">{{localize "LP.LoreDieUnterordnerDesLore"}}</p>
+    <h3 class="cap" style="margin:20px 0 10px">{{localize "LP.Erkannt"}}</h3>
     {{#each detect}}<div style="font-size:15px;margin-bottom:4px"><span class="{{#if ok}}pos{{else}}neg{{/if}}">{{#if ok}}✓{{else}}✗{{/if}}</span> {{label}}</div>{{/each}}
-    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">Speichern</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">{{localize "LP.Speichern"}}</div></div>
   </form>
   {{/if}}
 
   {{#if is.visibility}}
   <form class="frame" data-admin-form="visibility" onsubmit="return false">
-    <h3 class="cap" style="margin-bottom:12px">Sichtbarkeit für Spieler</h3>
+    <h3 class="cap" style="margin-bottom:12px">{{localize "LP.SichtbarkeitFuerSpieler"}}</h3>
     <div class="form-grid">
-      <label for="lp-so">Werte anderer Charaktere</label>
-      <select id="lp-so" name="showOthers"><option value="all" {{#if s.so.all}}selected{{/if}}>Alle Werte zeigen</option><option value="vitals" {{#if s.so.vitals}}selected{{/if}}>Nur TP und Zustände</option><option value="none" {{#if s.so.none}}selected{{/if}}>Nichts zeigen</option></select>
-      <span>Spielernotizen</span><label><input type="checkbox" name="gmReadsPrivate" {{#if s.gmReadsPrivate}}checked{{/if}}> SL darf Spielernotizen lesen</label>
+      <label for="lp-so">{{localize "LP.WerteAndererCharaktere"}}</label>
+      <select id="lp-so" name="showOthers"><option value="all" {{#if s.so.all}}selected{{/if}}>{{localize "LP.AlleWerteZeigen"}}</option><option value="vitals" {{#if s.so.vitals}}selected{{/if}}>{{localize "LP.NurTPUndZustaende"}}</option><option value="none" {{#if s.so.none}}selected{{/if}}>{{localize "LP.NichtsZeigen"}}</option></select>
+      <span>{{localize "LP.Spielernotizen"}}</span><label><input type="checkbox" name="gmReadsPrivate" {{#if s.gmReadsPrivate}}checked{{/if}}> {{localize "LP.SLDarfSpielernotizenLesen"}}</label>
     </div>
-    <h3 class="cap" style="margin:20px 0 10px">Ruf-Einstufungen (Grenzen des Durchschnitts)</h3>
+    <h3 class="cap" style="margin:20px 0 10px">{{localize "LP.RufEinstufungenGrenzenDesDurchschnitts"}}</h3>
     <div class="form-grid">
-      <label for="lp-t1">Verbündet ab</label><input id="lp-t1" type="text" name="allied" value="{{s.tiers.allied}}">
-      <label for="lp-t2">Wohlgesonnen ab</label><input id="lp-t2" type="text" name="friendly" value="{{s.tiers.friendly}}">
-      <label for="lp-t3">Misstrauisch bis</label><input id="lp-t3" type="text" name="wary" value="{{s.tiers.wary}}">
-      <label for="lp-t4">Feindlich bis</label><input id="lp-t4" type="text" name="hostile" value="{{s.tiers.hostile}}">
+      <label for="lp-t1">{{localize "LP.VerbuendetAb"}}</label><input id="lp-t1" type="text" name="allied" value="{{s.tiers.allied}}">
+      <label for="lp-t2">{{localize "LP.WohlgesonnenAb"}}</label><input id="lp-t2" type="text" name="friendly" value="{{s.tiers.friendly}}">
+      <label for="lp-t3">{{localize "LP.MisstrauischBis"}}</label><input id="lp-t3" type="text" name="wary" value="{{s.tiers.wary}}">
+      <label for="lp-t4">{{localize "LP.FeindlichBis"}}</label><input id="lp-t4" type="text" name="hostile" value="{{s.tiers.hostile}}">
     </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">Speichern</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><div role="button" tabindex="0" class="navb small" data-action="save">{{localize "LP.Speichern"}}</div></div>
   </form>
   {{/if}}
 
   {{#if is.titles}}
   <form class="frame" data-admin-form="titles" onsubmit="return false">
-    <h3 class="cap" style="margin-bottom:12px">Titel verleihen</h3>
+    <h3 class="cap" style="margin-bottom:12px">{{localize "LP.TitelVerleihen"}}</h3>
     <div class="form-grid">
-      <label for="lp-tc">Charakter</label><select id="lp-tc" name="actor">{{#each chars}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
-      <label for="lp-tn">Titel</label><input id="lp-tn" type="text" name="name" placeholder="z. B. der Schlächter von Blaviken">
-      <span>Art</span><div style="display:flex;gap:16px"><label><input type="radio" name="kind" value="nickname" checked> Beiname (Volksmund)</label><label><input type="radio" name="kind" value="official"> Offizieller Titel</label></div>
-      <label for="lp-ts">Verliehen von</label><input id="lp-ts" type="text" name="source" list="lp-sources" placeholder="z. B. Orden des Panzerhandschuhs · oder: im Volksmund von Grünnest">
-      <label for="lp-tw">Warum?</label><input id="lp-tw" type="text" name="why" placeholder="Kurz, was dahintersteckt">
-      <span>Ankündigen</span><label><input type="checkbox" name="announce" checked> unter „Neu seit der letzten Sitzung“ zeigen</label>
+      <label for="lp-tc">{{localize "LP.Charakter"}}</label><select id="lp-tc" name="actor">{{#each chars}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+      <label for="lp-tn">{{localize "LP.Titel"}}</label><input id="lp-tn" type="text" name="name" placeholder="{{localize "LP.ZBDerSchlaechterVon"}}">
+      <span>{{localize "LP.Art"}}</span><div style="display:flex;gap:16px"><label><input type="radio" name="kind" value="nickname" checked> {{localize "LP.BeinameVolksmund"}}</label><label><input type="radio" name="kind" value="official"> {{localize "LP.OffiziellerTitel"}}</label></div>
+      <label for="lp-ts">{{localize "LP.VerliehenVon"}}</label><input id="lp-ts" type="text" name="source" list="lp-sources" placeholder="{{localize "LP.ZBOrdenDesPanzerhandschuhs"}}">
+      <label for="lp-tw">{{localize "LP.Warum"}}</label><input id="lp-tw" type="text" name="why" placeholder="{{localize "LP.KurzWasDahintersteckt"}}">
+      <span>{{localize "LP.Ankuendigen"}}</span><label><input type="checkbox" name="announce" checked> {{localize "LP.UnterNeuSeitDerLetzten"}}</label>
     </div>
     <datalist id="lp-sources">{{#each sources}}<option value="{{value}}">{{label}}</option>{{/each}}</datalist>
-    <div style="display:flex;justify-content:flex-end;margin-top:14px"><div role="button" tabindex="0" class="navb small" data-action="award">Titel verleihen</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px"><div role="button" tabindex="0" class="navb small" data-action="award">{{localize "LP.TitelVerleihen"}}</div></div>
   </form>
   <section class="frame">
-    <h3 class="cap" style="margin-bottom:10px">Verliehene Titel</h3>
-    {{#each awarded}}<div style="display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(201,161,90,.2)"><span style="flex:1;font-size:16px;color:#fff"><em>{{name}}</em> <span class="dim" style="font-size:13px">· {{who}} · {{kindLabel}}</span></span><button type="button" class="textbtn" style="font-size:13px" data-action="revoke" data-actor="{{actorId}}" data-id="{{id}}">Entziehen</button></div>
-    {{else}}<p class="dim" style="font-style:italic">Noch keine Titel verliehen.</p>{{/each}}
-    <p class="dim" style="font-size:13px;margin-top:10px">Welcher Titel unter dem Namen steht, wählt der Spieler auf der Gruppenseite.</p>
+    <h3 class="cap" style="margin-bottom:10px">{{localize "LP.VerlieheneTitel"}}</h3>
+    {{#each awarded}}<div style="display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(201,161,90,.2)"><span style="flex:1;font-size:16px;color:#fff"><em>{{name}}</em> <span class="dim" style="font-size:13px">· {{who}} · {{kindLabel}}</span></span><button type="button" class="textbtn" style="font-size:13px" data-action="revoke" data-actor="{{actorId}}" data-id="{{id}}">{{localize "LP.Entziehen"}}</button></div>
+    {{else}}<p class="dim" style="font-style:italic">{{localize "LP.NochKeineTitelVerliehen"}}</p>{{/each}}
+    <p class="dim" style="font-size:13px;margin-top:10px">{{localize "LP.WelcherTitelUnterDemNamen"}}</p>
   </section>
   {{/if}}
 </main>

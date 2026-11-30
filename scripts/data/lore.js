@@ -1,15 +1,15 @@
-import { MODULE_ID, getSetting, safe, visibility, seesAll } from "../util.js";
+import { MODULE_ID, getSetting, safe, visibility, seesAll, t } from "../util.js";
 
 export const RUMOR = {
-  unconfirmed: { label: "Unbestätigt", cls: "neu" },
-  confirmed: { label: "Bestätigt", cls: "pos" },
-  false: { label: "Falsch", cls: "neg" }
+  unconfirmed: { get label() { return t("Rumor.unconfirmed"); }, cls: "neu" },
+  confirmed: { get label() { return t("Rumor.confirmed"); }, cls: "pos" },
+  false: { get label() { return t("Rumor.false"); }, cls: "neg" }
 };
 
 function kindOf(name) {
   if (/gerücht|rumou?r/i.test(name)) return "rumor";
   if (/handout/i.test(name)) return "handout";
-  if (/bestiar|kreatur|monster/i.test(name)) return "beast";
+  if (/bestiar|kreatur|monster|creature/i.test(name)) return "beast";
   return "world";
 }
 

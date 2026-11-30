@@ -1,4 +1,4 @@
-import { MODULE_ID, escapeHTML, worldDate, fromUuidSafe } from "./util.js";
+import { MODULE_ID, escapeHTML, worldDate, fromUuidSafe, t } from "./util.js";
 import * as notes from "./data/notes.js";
 import * as chron from "./data/chronicle.js";
 import { pickChronicleImage } from "./gallery.js";
@@ -15,7 +15,7 @@ const { ApplicationV2 } = foundry.applications.api;
 export class EditorWindow extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     classes: ["lp-editor-app", "themed", "theme-dark"],
-    window: { title: "Bearbeiten", resizable: true, icon: "fa-solid fa-feather" },
+    window: { title: "LP.Edit", resizable: true, icon: "fa-solid fa-feather" },
     position: { width: 900, height: 700 },
     actions: {
       save: EditorWindow.#onSave,
@@ -30,7 +30,7 @@ export class EditorWindow extends ApplicationV2 {
 
   /** @param {{entry?: JournalEntry, note?: {kind: string, id: string, text: string, html?: boolean}, title?: string}} target */
   constructor(target, options = {}) {
-    super({ ...options, id: `lp-editor-${target.entry?.id ?? target.note?.id ?? "new-session"}`, window: { title: target.title ?? "Bearbeiten" } });
+    super({ ...options, id: `lp-editor-${target.entry?.id ?? target.note?.id ?? "new-session"}`, window: { title: target.title ?? t("Edit") } });
     this.target = target;
     this.drafts = new Map();   // pageId -> unsaved html while switching pages
     this.pageId = this.#pages()[0]?.id ?? null;
@@ -58,20 +58,20 @@ export class EditorWindow extends ApplicationV2 {
     const users = game.users.filter((u) => !u.isGM).map((u) => `<option value="${u.id}" ${u.id === m.chronicler ? "selected" : ""}>${escapeHTML(u.name)}</option>`).join("");
     return `<div class="lp-ed-meta">
       <div class="lp-ed-fields">
-        <label>Titel <input name="meta-title" type="text" value="${escapeHTML(m.title)}"></label>
-        <label>Ingame-Datum <input name="meta-date" type="text" value="${escapeHTML(m.date)}"></label>
-        <label>Kapitel <select name="meta-chapter"><option value="">—</option>${chapters}</select></label>
-        ${game.user.isGM ? `<label>Chronist <select name="meta-chronicler"><option value="">SL schreibt selbst</option>${users}</select></label>` : ""}
+        <label>${t("Ed.title")} <input name="meta-title" type="text" value="${escapeHTML(m.title)}"></label>
+        <label>${t("Ed.date")} <input name="meta-date" type="text" value="${escapeHTML(m.date)}"></label>
+        <label>${t("Ed.chapter")} <select name="meta-chapter"><option value="">—</option>${chapters}</select></label>
+        ${game.user.isGM ? `<label>${t("Ed.chronicler")} <select name="meta-chronicler"><option value="">${t("Ed.gmWrites")}</option>${users}</select></label>` : ""}
       <div class="lp-ed-links" style="grid-column:1 / -1">
-          <span>Personen &amp; Orte:</span>
+          <span>${t("Ed.links")}</span>
           ${m.links.map((u) => { const d = fromUuidSafe(u); if (!d) return ""; const img = codex.image(d);
-            return `<span class="lp-ed-chip">${img ? `<img src="${escapeHTML(img)}" alt="">` : ""}${escapeHTML(d.name)}<a data-action="removeLink" data-uuid="${escapeHTML(u)}" title="entfernen">✕</a></span>`; }).join("")}
-          <a data-action="pickLinks">+ hinzufügen</a>
+            return `<span class="lp-ed-chip">${img ? `<img src="${escapeHTML(img)}" alt="">` : ""}${escapeHTML(d.name)}<a data-action="removeLink" data-uuid="${escapeHTML(u)}" title="${t("Remove")}">✕</a></span>`; }).join("")}
+          <a data-action="pickLinks">${t("Ed.addLinks")}</a>
         </div>
       </div>
       <div class="lp-ed-image">
-        ${m.image ? `<img src="${escapeHTML(m.image)}" alt="">` : `<span class="lp-ed-noimg">Kein Beitragsbild</span>`}
-        <span><a data-action="pickImage">Bild wählen …</a>${m.image ? ` · <a data-action="clearImage">entfernen</a>` : ""}</span>
+        ${m.image ? `<img src="${escapeHTML(m.image)}" alt="">` : `<span class="lp-ed-noimg">${t("Ed.noImage")}</span>`}
+        <span><a data-action="pickImage">${t("Ed.pickImage")}</a>${m.image ? ` · <a data-action="clearImage">${t("Remove")}</a>` : ""}</span>
       </div>
     </div>`;
   }
@@ -97,20 +97,20 @@ export class EditorWindow extends ApplicationV2 {
   async _renderHTML() {
     const pages = this.#pages();
     const select = pages.length > 1
-      ? `<label class="lp-ed-pages">Seite <select data-page>${pages.map((p) => `<option value="${p.id}" ${p.id === this.pageId ? "selected" : ""}>${escapeHTML(p.name)}</option>`).join("")}</select></label>`
+      ? `<label class="lp-ed-pages">${t("Ed.page")} <select data-page>${pages.map((p) => `<option value="${p.id}" ${p.id === this.pageId ? "selected" : ""}>${escapeHTML(p.name)}</option>`).join("")}</select></label>`
       : "";
     const noText = this.target.entry && !pages.length
-      ? `<p class="lp-ed-hint">Dieses Journal hat noch keine Textseite. Beim Speichern wird eine angelegt.</p>` : "";
+      ? `<p class="lp-ed-hint">${t("Ed.noTextPage")}</p>` : "";
     return `
       <div class="lp-ed">
         ${this.#metaHTML()}
         ${select}${noText}
         <prose-mirror name="text" value="${escapeHTML(this.#currentHTML())}"></prose-mirror>
         <footer class="lp-ed-foot">
-          ${this.target.entry && !this.target.newSession ? `<a data-action="openFoundry">In Foundry öffnen (Seiten, Bilder, Rechte)</a>` : "<span></span>"}
+          ${this.target.entry && !this.target.newSession ? `<a data-action="openFoundry">${t("Ed.openFoundry")}</a>` : "<span></span>"}
           <span class="lp-ed-buttons">
-            <button type="button" data-action="cancel">Abbrechen</button>
-            <button type="button" data-action="save" class="lp-ed-save"><i class="fa-solid fa-floppy-disk"></i> Speichern</button>
+            <button type="button" data-action="cancel">${t("Cancel")}</button>
+            <button type="button" data-action="save" class="lp-ed-save"><i class="fa-solid fa-floppy-disk"></i> ${t("Save")}</button>
           </span>
         </footer>
       </div>`;
@@ -149,11 +149,11 @@ export class EditorWindow extends ApplicationV2 {
           await entry.updateEmbeddedDocuments("JournalEntryPage", updates);
         }
       }
-      ui.notifications.info("Gespeichert.");
+      ui.notifications.info(t("Saved"));
       this.close();
     } catch (err) {
       console.error(`${MODULE_ID} | Speichern fehlgeschlagen`, err);
-      ui.notifications.error(`Speichern fehlgeschlagen: ${err.message || "siehe Konsole (F12)"}`);
+      ui.notifications.error(t("SaveFailed", { msg: err.message || t("SeeConsole") }));
     }
   }
 

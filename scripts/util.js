@@ -4,6 +4,14 @@ export const CODEX = "campaign-codex";
 
 export const OWN = () => CONST.DOCUMENT_OWNERSHIP_LEVELS;
 
+/** Localise a module text: t("Saved") → game.i18n "LP.Saved"; with data it is formatted ({name} placeholders). */
+export function t(key, data) {
+  const k = `LP.${key}`;
+  return data ? game.i18n.format(k, data) : game.i18n.localize(k);
+}
+/** Date of a real-world timestamp in the user's Foundry language. */
+export function realDate(ms) { return new Date(ms).toLocaleDateString(game.i18n.lang || "de"); }
+
 /** Read a module setting without throwing if it is not registered yet. */
 export function getSetting(key) {
   try { return game.settings.get(MODULE_ID, key); } catch { return undefined; }
@@ -83,11 +91,11 @@ export const ICON = {
 };
 
 export const ATTITUDE = {
-  "-2": { key: "hostile", label: "Feindlich" },
-  "-1": { key: "unfriendly", label: "Unfreundlich" },
-  "0": { key: "indifferent", label: "Gleichgültig" },
-  "1": { key: "friendly", label: "Freundlich" },
-  "2": { key: "helpful", label: "Hilfsbereit" }
+  "-2": { key: "hostile", get label() { return t("Att.hostile"); } },
+  "-1": { key: "unfriendly", get label() { return t("Att.unfriendly"); } },
+  "0": { key: "indifferent", get label() { return t("Att.indifferent"); } },
+  "1": { key: "friendly", get label() { return t("Att.friendly"); } },
+  "2": { key: "helpful", get label() { return t("Att.helpful"); } }
 };
 export function attitude(value) {
   const v = Math.max(-2, Math.min(2, Math.round(Number(value) || 0)));
@@ -96,12 +104,12 @@ export function attitude(value) {
 }
 
 export function renownTier(avg) {
-  const t = getSetting("renownTiers") || { allied: 3, friendly: 1, wary: -1, hostile: -3 };
-  if (avg >= t.allied) return { label: "Verbündet", cls: "pos" };
-  if (avg >= t.friendly) return { label: "Wohlgesonnen", cls: "pos" };
-  if (avg <= t.hostile) return { label: "Feindlich", cls: "neg" };
-  if (avg <= t.wary) return { label: "Misstrauisch", cls: "neg" };
-  return { label: "Neutral", cls: "neu" };
+  const tiers = getSetting("renownTiers") || { allied: 3, friendly: 1, wary: -1, hostile: -3 };
+  if (avg >= tiers.allied) return { label: t("Tier.allied"), cls: "pos" };
+  if (avg >= tiers.friendly) return { label: t("Tier.friendly"), cls: "pos" };
+  if (avg <= tiers.hostile) return { label: t("Tier.hostile"), cls: "neg" };
+  if (avg <= tiers.wary) return { label: t("Tier.wary"), cls: "neg" };
+  return { label: t("Tier.neutral"), cls: "neu" };
 }
 
 export function signed(v) {
@@ -125,7 +133,7 @@ export function calendarDate(time) {
     if (!month) return String(year);
     const name = game.i18n.localize(month.name);
     if (month.intercalary && (month.days ?? 1) <= 1) return `${name} ${year}`;
-    return `${c.dayOfMonth + 1 + (month.dayOffset ?? 0)}. ${name} ${year}`;
+    return t("CalDate", { d: c.dayOfMonth + 1 + (month.dayOffset ?? 0), month: name, year });
   } catch (err) {
     console.warn("impcraft-landingpage | Kalenderdatum nicht lesbar", err);
     return "";

@@ -32,11 +32,11 @@ function registerSettings() {
   world("chronicleImageFolder", String, "");
   world("chronicleImages", Array, []);
   world("gmNoteImage", String, "");
-  world("bylineGm", String, "Aus den Chroniken des Erzählers");
-  world("bylinePlayer", String, "Aus dem Tagebuch von {name}, {klasse}");
+  world("bylineGm", String, "");
+  world("bylinePlayer", String, "");
 
   game.settings.registerMenu(MODULE_ID, "admin", {
-    name: "Verwaltung", label: "Verwaltung öffnen", hint: "Kampagnentitel, Kapitel, Datenquellen, Sichtbarkeit und Titel.",
+    name: "LP.Settings.admin", label: "LP.Settings.adminLabel", hint: "LP.Settings.adminHint",
     icon: "fa-solid fa-crown", type: AdminLauncher, restricted: true
   });
 }
@@ -52,7 +52,7 @@ function rerender() {
 Hooks.once("init", async () => {
   registerSettings();
   game.keybindings.register(MODULE_ID, "toggle", {
-    name: "Landingpage öffnen/schließen", editable: [{ key: "KeyL", modifiers: ["Shift"] }],
+    name: "LP.Settings.toggle", editable: [{ key: "KeyL", modifiers: ["Shift"] }],
     onDown: () => { toggle(); return true; }
   });
   const T = (f) => `${PATH}/templates/${f}`;
@@ -75,7 +75,7 @@ Hooks.once("ready", () => {
 
 /* Button in the token controls (V13+ object form, V12 array form). */
 Hooks.on("getSceneControlButtons", (controls) => {
-  const tool = { name: "landingpage", title: "Landingpage", icon: "fa-solid fa-book-open-reader", button: true, visible: true, order: 99, onChange: () => open() };
+  const tool = { name: "landingpage", title: "LP.Landingpage", icon: "fa-solid fa-book-open-reader", button: true, visible: true, order: 99, onChange: () => open() };
   if (Array.isArray(controls)) controls.find((c) => c.name === "token")?.tools.push({ ...tool, onClick: () => open() });
   else if (controls.tokens) controls.tokens.tools.landingpage = tool;
 });

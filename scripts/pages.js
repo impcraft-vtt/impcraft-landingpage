@@ -1,4 +1,4 @@
-import { MODULE_ID, PATH, ICON, getSetting, safe, visibility, fromUuidSafe, plain, paragraphs, enrich, referencedUuids, attitude, renownTier, signed, seesAll, previewUser, worldDate, calendarDate, sanitizeHTML, escapeHTML } from "./util.js";
+import { t, realDate, MODULE_ID, PATH, ICON, getSetting, safe, visibility, fromUuidSafe, plain, paragraphs, enrich, referencedUuids, attitude, renownTier, signed, seesAll, previewUser, worldDate, calendarDate, sanitizeHTML, escapeHTML } from "./util.js";
 import * as codex from "./data/codex.js";
 import * as party from "./data/party.js";
 import * as chron from "./data/chronicle.js";
@@ -8,16 +8,16 @@ import * as titlesApi from "./data/titles.js";
 import { news, newCounts } from "./data/news.js";
 
 export const PAGES = [
-  { key: "overview", label: "Übersicht", icon: ICON.overview },
-  { key: "group", label: "Gruppe", icon: ICON.group },
-  { key: "chronicle", label: "Chronik", icon: ICON.chronicle },
-  { key: "quests", label: "Quests", icon: ICON.quests },
-  { key: "people", label: "Personen", icon: ICON.people },
-  { key: "places", label: "Orte & Regionen", icon: ICON.places },
-  { key: "factions", label: "Fraktionen", icon: ICON.factions },
-  { key: "notes", label: "Notizen", icon: ICON.notes },
-  { key: "lore", label: "Lore", icon: ICON.lore },
-  { key: "admin", label: "Verwaltung (SL)", icon: ICON.admin, gm: true }
+  { key: "overview", get label() { return t("Nav.overview"); }, icon: ICON.overview },
+  { key: "group", get label() { return t("Nav.group"); }, icon: ICON.group },
+  { key: "chronicle", get label() { return t("Nav.chronicle"); }, icon: ICON.chronicle },
+  { key: "quests", get label() { return t("Nav.quests"); }, icon: ICON.quests },
+  { key: "people", get label() { return t("Nav.people"); }, icon: ICON.people },
+  { key: "places", get label() { return t("Nav.places"); }, icon: ICON.places },
+  { key: "factions", get label() { return t("Nav.factions"); }, icon: ICON.factions },
+  { key: "notes", get label() { return t("Nav.notes"); }, icon: ICON.notes },
+  { key: "lore", get label() { return t("Nav.lore"); }, icon: ICON.lore },
+  { key: "admin", get label() { return t("Nav.admin"); }, icon: ICON.admin, gm: true }
 ];
 
 const UI = (f) => `${PATH}/assets/ui/${f}`;
@@ -79,7 +79,7 @@ export async function overview() {
     news: news(6).map((n) => ({ ...n, hasImg: !!n.img })),
     // Nothing new since the last session: show the latest reveals instead of an empty box.
     recent: news(6).length ? [] : news(3, 0).map((n) => ({ ...n, hasImg: !!n.img })),
-    schedule: { next: getSetting("nextSession") || "Termin offen", ingame: worldDate(), icon: ICON.lore },
+    schedule: { next: getSetting("nextSession") || t("DateOpen"), ingame: worldDate(), icon: ICON.lore },
     party: partyRow()
   };
 }
@@ -105,9 +105,9 @@ export async function group(state) {
   const showOthers = getSetting("showOthers") || "all";
   const list = chars.map((a) => {
     const sh = party.sheet(a);
-    const t = titlesApi.activeTitle(a);
+    const at = titlesApi.activeTitle(a);
     const pl = party.playerOf(a);
-    return { id: a.id, name: a.name, init: initial(a.name), img: a.img, sub: t?.name || (pl ? `gespielt von ${pl.isSelf ? "dir" : pl.name}` : ""),
+    return { id: a.id, name: a.name, init: initial(a.name), img: a.img, sub: at?.name || (pl ? t("PlayedBy", { name: pl.isSelf ? t("YouDat") : pl.name }) : ""),
       hpPct: Math.round(sh.hp / sh.max * 100), low: sh.hp / sh.max < 0.34, selected: a.id === selId };
   });
   const actor = game.actors.get(selId);
@@ -128,19 +128,19 @@ export async function group(state) {
       return score === undefined ? null : { name: j.name, tier: renownTier(score) };
     }).filter(Boolean);
     const conds = [];
-    if (sh.inspiration) conds.push({ t: "Heroische Inspiration", cls: "gold" });
-    if (sh.exhaustion) conds.push({ t: `Erschöpfung ${sh.exhaustion}`, cls: "neg" });
+    if (sh.inspiration) conds.push({ t: t("Cond.inspiration"), cls: "gold" });
+    if (sh.exhaustion) conds.push({ t: t("Cond.exhaustion", { n: sh.exhaustion }), cls: "neg" });
     for (const s of sh.statuses) conds.push({ t: s.label, cls: s.concentration ? "blue" : "neg" });
-    if (!conds.length) conds.push({ t: "Keine Zustände", cls: "neu" });
+    if (!conds.length) conds.push({ t: t("Cond.none"), cls: "neu" });
     me = {
       id: actor.id, name: actor.name, first: actor.name.split(" ")[0], portrait: party.portrait(actor) || tokenArt(actor), portraitFallback: !party.portrait(actor) && !!tokenArt(actor), canEdit: actor.isOwner,
-      species: sh.species, classes: sh.classes, background: sh.background, player: pl ? (pl.isSelf ? "dir" : pl.name) : "–",
+      species: sh.species, classes: sh.classes, background: sh.background, player: pl ? (pl.isSelf ? t("YouDat") : pl.name) : "–",
       activeTitle: act?.name || "", full, vitals,
-      hp: `${sh.hp} / ${sh.max}`, temp: sh.temp ? `(+${sh.temp} temporär)` : "", hpPct: Math.max(0, Math.min(100, Math.round(sh.hp / sh.max * 100))), ac: sh.ac,
-      stats: [{ k: "Initiative", v: sh.init }, { k: "Bewegung", v: sh.speed }, { k: "Trefferwürfel", v: sh.hd }, { k: "Pass. Wahrn.", v: sh.pp }, { k: "Pass. Einsicht", v: sh.pi }, { k: "Pass. Unters.", v: sh.pu }],
+      hp: `${sh.hp} / ${sh.max}`, temp: sh.temp ? t("TempHp", { n: sh.temp }) : "", hpPct: Math.max(0, Math.min(100, Math.round(sh.hp / sh.max * 100))), ac: sh.ac,
+      stats: [{ k: t("Stat.init"), v: sh.init }, { k: t("Stat.speed"), v: sh.speed }, { k: t("Stat.hd"), v: sh.hd }, { k: t("Stat.pp"), v: sh.pp }, { k: t("Stat.pi"), v: sh.pi }, { k: t("Stat.pu"), v: sh.pu }],
       conds, ds: { s: "●".repeat(sh.death.s) + "○".repeat(3 - sh.death.s), f: "●".repeat(sh.death.f) + "○".repeat(3 - sh.death.f) },
       languages: sh.languages, tools: sh.tools,
-      titles: tl.map((t) => ({ ...t, official: t.kind === "official", kindLabel: t.kind === "official" ? "Offiziell" : "Beiname", icon: t.kind === "official" ? ICON.factions : ICON.notes })),
+      titles: tl.map((t) => ({ ...t, official: t.kind === "official", kindLabel: t.kind === "official" ? game.i18n.localize("LP.TitleKind.official") : game.i18n.localize("LP.TitleKind.epithet"), icon: t.kind === "official" ? ICON.factions : ICON.notes })),
       rel, rep
     };
   }
@@ -166,7 +166,7 @@ export async function chronicle(state) {
       f.n++; faceCount.set(d.uuid, f);
     }
     if (!matches(`${s.title} ${s.date} ${plain(html)}`, c.search)) continue;
-    const name = s.chapter ? [s.chapter.label, s.chapter.name].filter(Boolean).join(" · ") : "Ohne Kapitel";
+    const name = s.chapter ? [s.chapter.label, s.chapter.name].filter(Boolean).join(" · ") : t("NoChapter");
     let g = grouped.find((x) => x.name === name);
     if (!g) grouped.push((g = { name, sessions: [], idx: grouped.length }));
     const faces = [...referencedUuids(html)].map(fromUuidSafe).filter((d) => d && codex.codexType(d) === "npc" && visibility(d) === "known").slice(0, 5)
@@ -188,11 +188,11 @@ export async function chronicle(state) {
         canEdit: s.entry.isOwner, draft: !s.released, byline: chron.byline(s),
         links: refs.filter((d) => ["npc", "location", "region"].includes(codex.codexType(d))).map((d) => {
           const t = codex.codexType(d);
-          return { id: d.id, name: d.name, img: codex.image(d), init: initial(d.name), page: t === "npc" ? "people" : "places", type: t === "npc" ? "Person" : t === "region" ? "Region" : "Ort" };
+          return { id: d.id, name: d.name, img: codex.image(d), init: initial(d.name), page: t === "npc" ? "people" : "places", type: t === "npc" ? game.i18n.localize("LP.Type.npc") : t === "region" ? game.i18n.localize("LP.Type.region") : game.i18n.localize("LP.Type.location") };
         }),
         people: refs.filter((d) => codex.codexType(d) === "npc").map((d) => ({ id: d.id, name: d.name, img: codex.image(d), init: initial(d.name) })),
         places: refs.filter((d) => ["location", "region"].includes(codex.codexType(d))).map((d) => ({ id: d.id, name: d.name, img: codex.image(d), init: initial(d.name),
-          type: codex.codexType(d) === "region" ? "Region" : "Ort", region: codex.codexType(d) === "region" })),
+          type: codex.codexType(d) === "region" ? t("Type.region") : t("Type.location"), region: codex.codexType(d) === "region" })),
         notes: chron.sessionNotes(s.uuid, notes.groupNotes().filter((n) => !n.archived)).map((n) => ({ ...n, text: n.html ? plain(n.text) : n.text })),
         prev: i >= 0 && i < released.length - 1 ? all.find((x) => x.id === released[i + 1]) : null,
         next: i > 0 ? all.find((x) => x.id === released[i - 1]) : null
@@ -202,7 +202,7 @@ export async function chronicle(state) {
     }
   }
   const faces = [...faceCount.values()].sort((a, b) => b.n - a.n || a.doc.name.localeCompare(b.doc.name)).slice(0, 8)
-    .map((f) => ({ id: f.doc.id, name: f.doc.name, img: codex.image(f.doc), init: initial(f.doc.name), n: f.n, count: `in ${f.n} ${f.n === 1 ? "Sitzung" : "Sitzungen"}` }));
+    .map((f) => ({ id: f.doc.id, name: f.doc.name, img: codex.image(f.doc), init: initial(f.doc.name), n: f.n, count: t(f.n === 1 ? "InNSessionsOne" : "InNSessions", { n: f.n }) }));
   const toc = grouped.map((g) => ({ idx: g.idx, name: g.name, n: g.sessions.length }));
   return { chapters: grouped, toc, faces, search: c.search || "", hits: grouped.reduce((n, g) => n + g.sessions.length, 0),
     sel, reading: !!sel, empty: !all.length, hasFolder: !!getSetting("chronicleFolder"), showArchive,
@@ -231,21 +231,21 @@ export async function quests(state) {
     const blocked = q.dependencies.map(fromUuidSafe).filter((d) => d && codex.questStatus(codex.quest(d)) !== "done");
     return { j, q, id: j.id, name: j.name, status: codex.questStatus(q), pinned: q.pinned, urgency: q.urgency,
       giverName: giver && visibility(giver) !== "none" ? giver.name : "", giverImg: giver ? codex.image(giver) : "",
-      pips: pips(top), progress: `${top.filter((o) => o.completed).length} von ${top.length} Zielen`,
+      pips: pips(top), progress: t("GoalsDone", { done: top.filter((o) => o.completed).length, all: top.length }),
       locked: blocked.length > 0, lockBy: blocked.map((d) => d.name).join(", "), image: codex.image(j) };
   });
-  const LABEL = { active: "Aktiv", available: "Verfügbar", done: "Erledigt", failed: "Gescheitert" };
-  const URG = { high: "Dringend", medium: "Normal", low: "Ohne Eile" };
+  const LABEL = { active: t("Q.active"), available: t("Q.available"), done: t("Q.done"), failed: t("Q.failed") };
+  const URG = { high: t("Urg.high"), medium: t("Urg.medium"), low: t("Urg.low") };
   const tabs = Object.keys(LABEL).map((k) => ({ key: k, label: LABEL[k], n: all.filter((x) => x.status === k).length, active: k === tab }));
   const list = all.filter((x) => x.status === tab && matches(x.name, st.search))
     .sort((a, b) => (b.pinned - a.pinned) || (b.q.updatedAt - a.q.updatedAt))
-    .map((x) => ({ ...x, j: undefined, q: undefined, urgLabel: URG[x.urgency] || "Normal", selected: x.id === st.sel }));
+    .map((x) => ({ ...x, j: undefined, q: undefined, urgLabel: URG[x.urgency] || URG.medium, selected: x.id === st.sel }));
   const selRow = all.find((x) => x.id === (st.sel ?? list[0]?.id));
   let sel = null;
   if (selRow) {
     const { j, q } = selRow;
     const html = codex.description(j);
-    sel = { ...selRow, j: undefined, q: undefined, statusLabel: LABEL[selRow.status], urgLabel: URG[q.urgency] || "Normal",
+    sel = { ...selRow, j: undefined, q: undefined, statusLabel: LABEL[selRow.status], urgLabel: URG[q.urgency] || URG.medium,
       desc: plain(html), html: await enrich(html), long: plain(html).length > 600,
       objectives: objectiveTree(q.objectives), hideRewards: q.hideRewards && !seesAll(),
       xp: q.xp, gold: q.gold, rep: q.rep,
@@ -263,7 +263,7 @@ async function pinnedNotes(uuid) {
   const list = live().filter((n) => n.pin?.uuid === uuid && !n.as).sort((a, b) => (b.created || 0) - (a.created || 0));
   return Promise.all(list.map(async (n) => ({ face: noteFace(n, null), author: n.author,
     body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text).replace(/\n/g, "<br>"),
-    date: n.worldDate || new Date(n.created).toLocaleDateString("de-DE") })));
+    date: n.worldDate || realDate(n.created) })));
 }
 function sessionsWith(uuid) {
   return chron.sessions().filter((x) => !x.archived && (x.released || seesAll()) && (x.links.includes(uuid) || referencedUuids(chron.sessionText(x.entry)).has(uuid)))
@@ -272,7 +272,7 @@ function sessionsWith(uuid) {
 function questsWith(uuid) {
   return codex.entries("quest").filter((q) => visibility(q) === "known").map((q) => ({ q, d: codex.quest(q) }))
     .filter(({ d }) => d.giver === uuid || d.related.includes(uuid))
-    .map(({ q, d }) => ({ id: q.id, name: q.name, role: d.giver === uuid ? "Auftraggeber" : "beteiligt" }));
+    .map(({ q, d }) => ({ id: q.id, name: q.name, role: d.giver === uuid ? t("Role.giver") : t("Role.involved") }));
 }
 const label = (from, uuid) => safe(() => codex.linkLabels(from).get(uuid), "") || "";
 
@@ -307,20 +307,20 @@ export async function people(state) {
     const faction = known ? factionsOf(j)[0] : null;
     const myAtt = known && me ? codex.attitudeTowards(j, me) : null;
     return { j, id: j.id, name: j.name, known, img: known ? codex.image(j) : "", init: initial(j.name), place,
-      sub: known ? [faction?.name, place?.name].filter(Boolean).join(" · ") : "gehört davon",
+      sub: known ? [faction?.name, place?.name].filter(Boolean).join(" · ") : t("Heard"),
       att: myAtt === null ? null : attitude(myAtt) };
   });
   const list = all.filter((p) => (filter === "all" || (filter === "known" ? p.known : !p.known)) && matches(p.name + p.sub, st.search))
     .sort((a, b) => (b.known - a.known) || a.name.localeCompare(b.name))
     .map((p) => ({ ...p, j: undefined, place: undefined }));
-  const chips = [["all", "Alle"], ["known", "Begegnet"], ["heard", "Gehört davon"]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
+  const chips = [["all", t("All")], ["known", t("Met")], ["heard", t("HeardOf")]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
   const base = { list, chips, search: st.search || "", count: `${list.length} von ${all.length}` };
 
   const row = st.mode === "read" ? all.find((p) => p.id === st.sel) : null;
   if (!row) return { ...base, reading: false };
   const j = row.j, uuid = j.uuid, d = codex.data(j);
   const sel = { id: row.id, name: row.name, img: row.img, init: row.init, known: row.known, sub: row.sub,
-    kind: ["Person", row.place?.name].filter(Boolean).join(" · "), meAtt: row.att };
+    kind: [t("Type.npc"), row.place?.name].filter(Boolean).join(" · "), meAtt: row.att };
   if (row.known) {
     sel.html = await enrich(codex.description(j));
     const vals = chars.map((a) => ({ a, v: codex.attitudeTowards(j, a) })).filter((x) => x.v !== null);
@@ -334,7 +334,7 @@ export async function people(state) {
     // What this NPC said: GM notes posted as this person ("Aussagen").
     const said = live().filter((n) => n.as?.type === "npc" && n.as.uuid === uuid).sort((a, b) => (b.created || 0) - (a.created || 0));
     sel.quotes = await Promise.all(said.map(async (n) => ({ body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text),
-      when: [n.worldDate, new Date(n.created).toLocaleDateString("de-DE")].filter(Boolean).join(" · ") })));
+      when: [n.worldDate, realDate(n.created)].filter(Boolean).join(" · ") })));
     sel.notes = await pinnedNotes(uuid);
     sel.factions = factionsOf(j).map((f) => ({ id: f.id, name: f.name, role: label(f, uuid) || label(j, f.uuid) }));
     const placeDocs = new Map();
@@ -357,17 +357,17 @@ export async function places(state) {
   const filter = st.filter || "all";
   const regions = codex.entries("region").filter((j) => visibility(j) !== "none");
   const locs = codex.entries("location").filter((j) => visibility(j) !== "none");
-  const kindOf = (j) => codex.codexType(j) === "region" ? "Region" : (codex.data(j).sheetTypeLabelOverride || "Ort");
+  const kindOf = (j) => codex.codexType(j) === "region" ? t("Type.region") : (codex.data(j).sheetTypeLabelOverride || t("Type.location"));
   const toCard = (j) => ({ id: j.id, name: j.name, known: visibility(j) === "known", img: visibility(j) === "known" ? codex.image(j) : "",
-    sub: visibility(j) === "known" ? kindOf(j) : "gehört davon" });
+    sub: visibility(j) === "known" ? kindOf(j) : t("Heard") });
   const keep = (c) => (filter === "all" || (filter === "known" ? c.known : !c.known)) && matches(c.name, st.search);
   const groups = regions.map((r) => {
     const own = locs.filter((l) => codex.data(l).parentRegion === r.uuid);
-    return { id: r.id, name: r.name, known: visibility(r) === "known", count: `${own.filter((l) => visibility(l) === "known").length} besucht, ${own.filter((l) => visibility(l) === "heard").length} gehört`, places: own.map(toCard).filter(keep) };
+    return { id: r.id, name: r.name, known: visibility(r) === "known", count: t("RegionCount", { known: own.filter((l) => visibility(l) === "known").length, heard: own.filter((l) => visibility(l) === "heard").length }), places: own.map(toCard).filter(keep) };
   });
   const orphan = locs.filter((l) => !regions.some((r) => r.uuid === codex.data(l).parentRegion));
-  if (orphan.length) groups.push({ id: "", name: "Ohne Region", count: "", places: orphan.map(toCard).filter(keep) });
-  const chips = [["all", "Alle"], ["known", "Besucht"], ["heard", "Gehört davon"]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
+  if (orphan.length) groups.push({ id: "", name: t("NoRegion"), count: "", places: orphan.map(toCard).filter(keep) });
+  const chips = [["all", t("All")], ["known", t("Visited")], ["heard", t("HeardOf")]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
   const base = { groups: groups.filter((g) => g.places.length || g.id), chips, search: st.search || "" };
 
   const doc = st.mode === "read" ? game.journal.get(st.sel) : null;
@@ -382,15 +382,15 @@ export async function places(state) {
   sel.children = isRegion ? locs.filter((l) => codex.data(l).parentRegion === uuid).map(toCard) : [];
   // Rumours and notices the GM pinned to this place.
   sel.rumors = await Promise.all(live().filter((n) => n.pin?.uuid === uuid && n.as && n.as.type !== "npc")
-    .map(async (n) => ({ tag: notes.VOICES[n.as.type] || "Gerücht", body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text) })));
+    .map(async (n) => ({ tag: notes.VOICES[n.as.type] || notes.VOICES.rumor, body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text) })));
   sel.notes = await pinnedNotes(uuid);
-  sel.facts = [["Art", sel.kind], ["Region", sel.parent?.name], ["Erstbesuch", sessions[0] ? `Sitzung ${sessions[0].no}${sessions[0].date ? ` · ${sessions[0].date}` : ""}` : ""]]
+  sel.facts = [[t("Fact.kind"), sel.kind], [t("Type.region"), sel.parent?.name], [t("Fact.firstVisit"), sessions[0] ? `${t("SessionNo", { no: sessions[0].no })}${sessions[0].date ? ` · ${sessions[0].date}` : ""}` : ""]]
     .filter(([, v]) => v).map(([k, v]) => ({ k, v }));
   const npcs = new Map();
   for (const n of codex.visibleDocs(d.linkedNPCs)) if (codex.codexType(n) === "npc") npcs.set(n.uuid, n);
   for (const n of codex.entries("npc")) if (visibility(n) === "known" && codex.uuids(codex.data(n).linkedLocations).includes(uuid)) npcs.set(n.uuid, n);
   sel.people = [...npcs.values()].map((n) => ({ id: n.id, name: n.name, img: codex.image(n), init: initial(n.name), role: label(doc, n.uuid) || label(n, uuid) }));
-  sel.subs = codex.visibleDocs(d.linkedShops).map((x) => ({ id: x.id, name: x.name, kind: codex.data(x).sheetTypeLabelOverride || "Eintrag" }));
+  sel.subs = codex.visibleDocs(d.linkedShops).map((x) => ({ id: x.id, name: x.name, kind: codex.data(x).sheetTypeLabelOverride || t("Entry") }));
   sel.factions = codex.visibleDocs(d.tags).map((f) => ({ id: f.id, name: f.name }));
   sel.quests = questsWith(uuid);
   sel.sessions = sessions;
@@ -409,14 +409,14 @@ export async function factions(state) {
     const scores = party.renownScores(actor);
     const vals = chars.map((a) => scores.get(a.uuid) ?? 0);
     const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : 0;
-    const kind = codex.data(j).sheetTypeLabelOverride || "Fraktion";
+    const kind = codex.data(j).sheetTypeLabelOverride || t("Type.tag");
     const img = codex.image(j) || (actor?.img && !/mystery-man/.test(actor.img) ? actor.img : "");
     return { j, actor, id: j.id, name: j.name, img, icon: /\.svg($|\?)/i.test(img) || img.startsWith("icons/"), avg, tier: renownTier(avg), vals, kind };
   });
   const keep = (f) => filter === "all" || (filter === "pos" ? f.avg >= 1 : filter === "neg" ? f.avg <= -1 : f.avg > -1 && f.avg < 1);
   const list = all.filter((f) => keep(f) && matches(f.name, st.search)).sort((a, b) => b.avg - a.avg || a.name.localeCompare(b.name))
     .map((f) => ({ id: f.id, name: f.name, img: f.img, icon: f.icon, tier: f.tier, kind: f.kind, members: factionNPCs(f.j).length }));
-  const chips = [["all", "Alle"], ["pos", "Wohlgesonnen"], ["neu", "Neutral"], ["neg", "Feindlich"]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
+  const chips = [["all", t("All")], ["pos", t("Tier.friendly")], ["neu", t("Tier.neutral")], ["neg", t("Tier.hostile")]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
   const base = { list, chips, search: st.search || "", shield: UI("shield.svg"), count: `${list.length} von ${all.length}` };
 
   const row = st.mode === "read" ? all.find((f) => f.id === st.sel) : null;
@@ -430,8 +430,8 @@ export async function factions(state) {
   const pcMembers = chars.filter((a) => memberIds.has(a.id)).map((a) => a.name.split(" ")[0]);
   const sel = { id: row.id, name: row.name, img: row.img, icon: row.icon, kind: row.kind, tier: row.tier,
     html: await enrich(codex.description(j)),
-    spread: row.vals.length > 1 ? `Spanne ${signed(lo)} bis ${signed(hi)}` : "",
-    pcMembers: pcMembers.length ? `${pcMembers.join(", ")} ${pcMembers.length > 1 ? "sind" : "ist"} Mitglied` : "",
+    spread: row.vals.length > 1 ? t("Spread", { lo: signed(lo), hi: signed(hi) }) : "",
+    pcMembers: pcMembers.length ? t(pcMembers.length > 1 ? "PcMembersMany" : "PcMembersOne", { names: pcMembers.join(", ") }) : "",
     reps: chars.map((a, i) => { const v = row.vals[i]; const w = Math.min(Math.abs(v), 5) * 10;
       return { name: a.name.split(" ")[0], me: a.id === me?.id, member: memberIds.has(a.id), label: signed(v), cls: v >= 1 ? "pos" : v <= -1 ? "neg" : "neu", style: `width:${w}%;${v >= 0 ? "left:50%" : "right:50%"}` }; }) };
   sel.members = [
@@ -453,7 +453,7 @@ export async function factions(state) {
     .map((x) => ({ id: x.id, name: x.name, role: label(j, x.uuid) }));
   sel.notes = await pinnedNotes(uuid);
   sel.rumors = await Promise.all(live().filter((n) => n.pin?.uuid === uuid && n.as && n.as.type !== "npc")
-    .map(async (n) => ({ tag: notes.VOICES[n.as.type] || "Gerücht", body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text) })));
+    .map(async (n) => ({ tag: notes.VOICES[n.as.type] || notes.VOICES.rumor, body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text) })));
   sel.quests = questsWith(uuid);
   sel.sessions = sessionsWith(uuid);
   return { ...base, reading: true, sel };
@@ -476,11 +476,11 @@ export async function notesPage(state) {
   const pin = st.pin || "all";
   const live = (list) => list.filter((n) => !n.archived);
   const TABS = {
-    groupNotes: { label: "Gruppennotizen", get: () => live(notes.groupNotes()).filter((n) => !n.as) },
-    statements: { label: "Aussagen", get: () => live(notes.groupNotes()).filter((n) => n.as?.type === "npc") },
-    rumors: { label: "Gerüchte", get: () => live(notes.groupNotes()).filter((n) => n.as && n.as.type !== "npc") },
-    privateNotes: { label: "Spielernotizen", get: () => live(notes.privateNotes(getSetting("gmReadsPrivate"))) },
-    archive: { label: "Archiv", get: () => [...notes.groupNotes(), ...notes.privateNotes(getSetting("gmReadsPrivate"))].filter((n) => n.archived)
+    groupNotes: { label: t("Tab.groupNotes"), get: () => live(notes.groupNotes()).filter((n) => !n.as) },
+    statements: { label: t("Tab.statements"), get: () => live(notes.groupNotes()).filter((n) => n.as?.type === "npc") },
+    rumors: { label: t("Tab.rumors"), get: () => live(notes.groupNotes()).filter((n) => n.as && n.as.type !== "npc") },
+    privateNotes: { label: t("Tab.privateNotes"), get: () => live(notes.privateNotes(getSetting("gmReadsPrivate"))) },
+    archive: { label: t("Tab.archive"), get: () => [...notes.groupNotes(), ...notes.privateNotes(getSetting("gmReadsPrivate"))].filter((n) => n.archived)
       .sort((a, b) => (b.created || 0) - (a.created || 0)) }
   };
   const source = (TABS[tab] ?? TABS.groupNotes).get();
@@ -497,27 +497,27 @@ export async function notesPage(state) {
       cls: `voice-${n.as.type}`, tag: n.as.type === "npc" ? "" : (notes.VOICES[n.as.type] || ""), init: initial(voiceDoc?.name || n.as.label) } : null;
     const pinImg = d ? (codex.codexType(d) ? codex.image(d) : (sessionImg.get(n.pin.uuid) || "")) : "";
     const sess = n.pin?.type === "session" ? sessionByUuid.get(n.pin.uuid) : null;
-    if (sess) n = { ...n, pin: { ...n.pin, label: `Sitzung ${sess.no} · ${sess.title}` } };
+    if (sess) n = { ...n, pin: { ...n.pin, label: `${t("SessionNo", { no: sess.no })} · ${sess.title}` } };
     return { ...n, body: bodies[i], voice, face: noteFace(n, voice), pinLabel: n.pin?.label || "", pinImg, pinInit: initial(n.pin?.label || ""),
-      when: n.session ? `Sitzung ${n.session}` : new Date(n.created).toLocaleDateString("de-DE"), worldDate: n.worldDate || "",
+      when: n.session ? t("SessionNo", { no: n.session }) : realDate(n.created), worldDate: n.worldDate || "",
       open: (st.open || []).includes(n.id),
       canDelete: n.mine || game.user.isGM, canArchive: n.mine || game.user.isGM, canShare: n.mine && n.kind === "privateNotes" && !n.archived,
       isGroupNote: n.kind === "groupNotes" };
   });
-  const PT = [["all", "Alle"], ["session", "Sitzungen"], ["quest", "Quests"], ["npc", "Personen"], ["location", "Orte & Regionen"], ["tag", "Fraktionen"], ["none", "Ohne Anheftung"]];
+  const PT = [["all", t("All")], ["session", t("Sessions")], ["quest", t("Nav.quests")], ["npc", t("People")], ["location", t("Nav.places")], ["tag", t("Nav.factions")], ["none", t("Unpinned")]];
   const pins = PT.map(([k, l]) => ({ key: k, label: l, n: k === "all" ? source.length : source.filter((n) => typeOf(n) === k).length, active: k === pin }));
   // Everything a note can be pinned to; the picker filters this list on the client.
   const opt = (type, group, typeLabel, doc, label, img) => ({ value: `${type}|${doc.uuid}|${label}`, label, group, typeLabel, img: img || "", init: initial(label) });
   const known = (type) => codex.entries(type).filter((j) => visibility(j) === "known").sort((a, b) => a.name.localeCompare(b.name));
   const options = [
-    ...chron.sessions().filter((x) => x.canSee && !x.archived).map((x) => opt("session", "session", "Sitzung", x.entry, `Sitzung ${x.no} · ${x.title}`, x.image)),
-    ...known("quest").map((j) => opt("quest", "quest", "Quest", j, j.name, codex.image(j))),
-    ...known("npc").map((j) => opt("npc", "npc", "Person", j, j.name, codex.image(j))),
-    ...known("location").map((j) => opt("location", "location", "Ort", j, j.name, codex.image(j))),
-    ...known("region").map((j) => opt("region", "location", "Region", j, j.name, codex.image(j))),
-    ...known("tag").map((j) => opt("tag", "tag", "Fraktion", j, j.name, codex.image(j)))
+    ...chron.sessions().filter((x) => x.canSee && !x.archived).map((x) => opt("session", "session", t("Session"), x.entry, `${t("SessionNo", { no: x.no })} · ${x.title}`, x.image)),
+    ...known("quest").map((j) => opt("quest", "quest", t("Type.quest"), j, j.name, codex.image(j))),
+    ...known("npc").map((j) => opt("npc", "npc", t("Type.npc"), j, j.name, codex.image(j))),
+    ...known("location").map((j) => opt("location", "location", t("Type.location"), j, j.name, codex.image(j))),
+    ...known("region").map((j) => opt("region", "location", t("Type.region"), j, j.name, codex.image(j))),
+    ...known("tag").map((j) => opt("tag", "tag", t("Type.tag"), j, j.name, codex.image(j)))
   ];
-  const pinFilters = PT.filter(([k]) => k !== "none").map(([k, l]) => ({ key: k, label: l === "Alle" ? "Alle" : l }));
+  const pinFilters = PT.filter(([k]) => k !== "none").map(([k, l]) => ({ key: k, label: l }));
   const tabs = Object.entries(TABS).map(([k, t]) => ({ key: k, label: t.label, active: k === tab, n: t.get().length }));
   const voices = !game.user.isGM ? [] : tab === "rumors" ? Object.entries(notes.VOICES).map(([k, l]) => ({ value: `${k}||${l}`, label: l }))
     : tab !== "statements" ? [] : [
@@ -528,7 +528,7 @@ export async function notesPage(state) {
   return { tabs, list, pins, options, pinFilters, isArchive: tab === "archive", voices, voiceTab, draft: st.draft || "",
     composing: !!st.compose || !!(st.draft || "").replace(/<[^>]*>|&nbsp;/g, "").trim(), worldDate: worldDate(), isStatements: tab === "statements",
     showForm: tab !== "archive" && (!voiceTab || game.user.isGM), isGroup: tab !== "privateNotes", search: st.search || "", empty: !list.length,
-    emptyText: tab === "statements" ? "Noch keine Aussagen festgehalten." : tab === "rumors" ? "Noch keine Gerüchte im Umlauf." : tab === "archive" ? "Das Archiv ist leer." : "Keine Notizen für diesen Filter." };
+    emptyText: tab === "statements" ? t("Empty.statements") : tab === "rumors" ? t("Empty.rumors") : tab === "archive" ? t("ArchiveEmpty") : t("Empty.filter") };
 }
 
 /* ---------------------------------------------------------------- lore */
@@ -543,7 +543,7 @@ export async function lorePage(state) {
   const items = (cur ? lore.entries(cur) : pool.slice(0, 12)).filter((e) => matches(e.name, st.search)).map((e) => ({
     id: e.id, name: e.name, known: e.known, icon: ICON[e.cat.kind], catName: e.cat.name, rumor: e.cat.kind === "rumor",
     status: lore.RUMOR[e.status] || lore.RUMOR.unconfirmed, source: e.source,
-    sub: e.known ? (e.source || plain(lore.entryText(e.entry)).slice(0, 90)) : "nur davon gehört"
+    sub: e.known ? (e.source || plain(lore.entryText(e.entry)).slice(0, 90)) : t("OnlyHeard")
   }));
   let sel = null;
   if (st.mode === "read" && st.sel) {
@@ -561,7 +561,7 @@ export async function lorePage(state) {
         multi: sections.length > 1, links: refs.map((d) => ({ name: d.name })) };
     }
   }
-  return { tiles, items, sel, reading: !!sel, listHead: cur ? cur.name : "Zuletzt freigegeben", search: st.search || "", hasFolder: !!getSetting("loreFolder") };
+  return { tiles, items, sel, reading: !!sel, listHead: cur ? cur.name : t("RecentlyReleased"), search: st.search || "", hasFolder: !!getSetting("loreFolder") };
 }
 
 /* ---------------------------------------------------------------- admin */
@@ -588,7 +588,7 @@ export async function admin(state) {
   const menu = getSetting("menu") || {};
   const chars = party.characters();
   return {
-    tab, tabs: [["general", "Allgemein"], ["start", "Startseite"], ["sources", "Datenquellen"], ["visibility", "Sichtbarkeit"], ["titles", "Titel"]].map(([k, l]) => ({ key: k, label: l, active: k === tab })),
+    tab, tabs: [["general", t("Admin.general")], ["start", t("Admin.start")], ["sources", t("Admin.sources")], ["visibility", t("Admin.visibility")], ["titles", t("Admin.titles")]].map(([k, l]) => ({ key: k, label: l, active: k === tab })),
     is: { general: tab === "general", start: tab === "start", sources: tab === "sources", visibility: tab === "visibility", titles: tab === "titles" },
     s: {
       campaignTitle: getSetting("campaignTitle") || "", titleUppercase: getSetting("titleUppercase") !== false, autoOpen: getSetting("autoOpen") !== false,
@@ -605,15 +605,15 @@ export async function admin(state) {
       { ok: codex.codexActive(), label: `Campaign Codex ${game.modules.get("campaign-codex")?.version ?? ""}` },
       { ok: game.system.id === "dnd5e", label: `dnd5e ${game.system.version}` },
       { ok: !!game.dnd5e?.registry?.renown, label: "dnd5e-Ruf-Register" },
-      { ok: !!game.modules.get("calendaria")?.active, label: "Calendaria (optional)" }
+      { ok: !!game.modules.get("calendaria")?.active, label: t("CalendariaOptional") }
     ],
     chars: chars.map((a) => ({ id: a.id, name: a.name })),
     sources: [
-      ...codex.entries("faction").map((j) => ({ value: j.name, label: `${j.name} (Fraktion)` })),
-      ...codex.entries("npc").map((j) => ({ value: j.name, label: `${j.name} (Person)` })),
-      ...codex.entries("location").map((j) => ({ value: j.name, label: `${j.name} (Ort)` }))
+      ...codex.entries("faction").map((j) => ({ value: j.name, label: `${j.name} (${t("Type.tag")})` })),
+      ...codex.entries("npc").map((j) => ({ value: j.name, label: `${j.name} (${t("Type.npc")})` })),
+      ...codex.entries("location").map((j) => ({ value: j.name, label: `${j.name} (${t("Type.location")})` }))
     ],
-    awarded: chars.flatMap((a) => titlesApi.titles(a).map((t) => ({ ...t, actorId: a.id, who: a.name.split(" ")[0], kindLabel: t.kind === "official" ? "Offiziell" : "Beiname" })))
+    awarded: chars.flatMap((a) => titlesApi.titles(a).map((t) => ({ ...t, actorId: a.id, who: a.name.split(" ")[0], kindLabel: t.kind === "official" ? game.i18n.localize("LP.TitleKind.official") : game.i18n.localize("LP.TitleKind.epithet") })))
   };
 }
 

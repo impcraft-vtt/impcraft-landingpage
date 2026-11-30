@@ -1,4 +1,4 @@
-import { MODULE_ID, safe, worldDate as currentWorldDate } from "../util.js";
+import { MODULE_ID, safe, worldDate as currentWorldDate, t } from "../util.js";
 
 /**
  * Notes are stored as flags on User documents:
@@ -25,7 +25,7 @@ export function privateNotes(gmReads = false) {
 }
 
 /** Voices the GM can post group notes as. `as` is stored on the note: {type: "npc"|"rumor"|"notice", uuid?, label}. */
-export const VOICES = { rumor: "Gerücht", notice: "Aushang" };
+export const VOICES = { get rumor() { return t("Voice.rumor"); }, get notice() { return t("Voice.notice"); } };
 
 export async function addNote(kind, { text, pin, as, html = false }) {
   if (!KINDS.includes(kind) || !text?.trim()) return;

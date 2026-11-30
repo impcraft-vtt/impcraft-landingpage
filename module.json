@@ -1,8 +1,8 @@
 {
   "id": "impcraft-landingpage",
   "title": "Impcraft · Landingpage",
-  "description": "Vollbild-Startseite für Spieler mit Übersicht, Gruppe, Chronik, Quests, Personen, Orten, Fraktionen, Notizen und Lore. Liest Campaign Codex und dnd5e.",
-  "version": "0.2.2",
+  "description": "Vollbild-Startseite für Spieler mit Übersicht, Gruppe, Chronik, Quests, Personen, Orten, Fraktionen, Notizen und Lore. Liest Campaign Codex und dnd5e. Deutsch und Englisch. / Fullscreen player landing page for Campaign Codex and dnd5e, in German and English.",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "Impcraft",
@@ -12,7 +12,7 @@
   "url": "https://github.com/impcraft-vtt/impcraft-landingpage",
   "readme": "https://github.com/impcraft-vtt/impcraft-landingpage/blob/main/README.md",
   "manifest": "https://github.com/impcraft-vtt/impcraft-landingpage/releases/latest/download/module.json",
-  "download": "https://github.com/impcraft-vtt/impcraft-landingpage/releases/download/v0.2.2/impcraft-landingpage.zip",
+  "download": "https://github.com/impcraft-vtt/impcraft-landingpage/releases/download/v0.3.0/impcraft-landingpage.zip",
   "bugs": "https://github.com/impcraft-vtt/impcraft-landingpage/issues",
   "changelog": "https://github.com/impcraft-vtt/impcraft-landingpage/blob/main/README.md#änderungen",
   "compatibility": {

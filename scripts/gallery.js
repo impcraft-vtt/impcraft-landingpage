@@ -1,4 +1,4 @@
-import { getSetting, setSetting, escapeHTML } from "./util.js";
+import { getSetting, setSetting, escapeHTML, t } from "./util.js";
 
 const FP = () => foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
 const IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
@@ -25,8 +25,8 @@ export async function pickChronicleImage(current = "") {
   const files = game.user.isGM ? await refreshChronicleImages() : (getSetting("chronicleImages") || []);
   if (!files.length) {
     ui.notifications.warn(game.user.isGM
-      ? "Kein Bildordner gewählt oder er ist leer (Verwaltung › Datenquellen › Bildordner für die Chronik)."
-      : "Der SL hat noch keine Bilder für die Chronik bereitgestellt.");
+      ? t("Gallery.noFolder")
+      : t("Gallery.noImages"));
     return null;
   }
   const name = (f) => decodeURIComponent(f.split("/").pop().replace(/\.[^.]+$/, ""));
@@ -34,13 +34,13 @@ export async function pickChronicleImage(current = "") {
       <input type="radio" name="img" value="${escapeHTML(f)}" ${f === current ? "checked" : ""}>
       <img src="${escapeHTML(f)}" alt="" loading="lazy"><span>${escapeHTML(name(f))}</span></label>`).join("");
   return foundry.applications.api.DialogV2.wait({
-    window: { title: "Beitragsbild wählen", resizable: true },
+    window: { title: t("Gallery.title"), resizable: true },
     position: { width: 760, height: 620 },
     classes: ["lp-gallery-app"],
     content: `<div class="lp-gal">${tiles}</div>`,
     buttons: [
-      { action: "none", label: "Kein Bild", callback: () => "" },
-      { action: "ok", label: "Übernehmen", default: true, icon: "fa-solid fa-check",
+      { action: "none", label: t("Gallery.none"), callback: () => "" },
+      { action: "ok", label: t("Apply"), default: true, icon: "fa-solid fa-check",
         callback: (ev, button) => button.form.querySelector("input[name=img]:checked")?.value ?? current }
     ],
     rejectClose: false

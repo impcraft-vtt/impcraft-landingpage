@@ -1,37 +1,37 @@
 {{#if reading}}
 <div class="col" style="gap:14px">
-  <button type="button" class="textbtn" data-action="back" style="font-size:16px;align-self:flex-start">← Zurück zu Fraktionen</button>
+  <button type="button" class="textbtn" data-action="back" style="font-size:16px;align-self:flex-start">{{localize "LP.ZurueckZuFraktionen"}}</button>
   <div class="dt-block">
     <main class="dt-main">
       <div class="pd-head">
         <div style="min-width:0">
           <div class="cap ts">{{sel.kind}}</div>
           <h1 class="ts" style="margin:6px 0 0;font-size:44px;font-weight:500;color:#fff;line-height:1.05">{{sel.name}}</h1>
-          <div class="fx-tier"><span class="cap">Gesamtruf</span><span class="{{sel.tier.cls}}">{{sel.tier.label}}</span></div>
+          <div class="fx-tier"><span class="cap">{{localize "LP.Gesamtruf"}}</span><span class="{{sel.tier.cls}}">{{sel.tier.label}}</span></div>
           {{#if sel.pcMembers}}<div class="ts" style="margin-top:6px;font-size:15px;color:#C9C1AE;font-style:italic">{{sel.pcMembers}}</div>{{/if}}
         </div>
         <span class="ph pd-portrait fx-crest">{{#if sel.img}}<img src="{{sel.img}}" alt="" class="{{#if sel.icon}}ico{{/if}}">{{else}}<img src="{{shield}}" alt="" class="ico">{{/if}}</span>
       </div>
       <div class="lp-divider" aria-hidden="true"></div>
-      <section><h2 class="cap ts dt-h">Beschreibung</h2>{{#if sel.html}}<div class="prose ts">{{{sel.html}}}</div>{{else}}<p class="dim" style="font-style:italic">Noch keine Beschreibung.</p>{{/if}}</section>
-      {{#if sel.rumors.length}}<section class="dt-sec"><h2 class="cap ts dt-h">Was man sich erzählt</h2>
+      <section><h2 class="cap ts dt-h">{{localize "LP.Beschreibung"}}</h2>{{#if sel.html}}<div class="prose ts">{{{sel.html}}}</div>{{else}}<p class="dim" style="font-style:italic">{{localize "LP.NochKeineBeschreibung"}}</p>{{/if}}</section>
+      {{#if sel.rumors.length}}<section class="dt-sec"><h2 class="cap ts dt-h">{{localize "LP.WasManSichErzaehlt"}}</h2>
         {{#each sel.rumors}}<div class="pl-rumor"><span class="cap" style="font-size:11px">{{tag}}</span><div class="prose">{{{body}}}</div></div>{{/each}}
       </section>{{/if}}
       <section class="dt-sec">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="cap ts dt-h">Notizen der Gruppe</h2><a data-action="nav" data-page="notes" style="font-size:14px;font-style:italic">+ Notiz schreiben</a></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="cap ts dt-h">{{localize "LP.NotizenDerGruppe"}}</h2><a data-action="nav" data-page="notes" style="font-size:14px;font-style:italic">{{localize "LP.NotizSchreiben"}}</a></div>
         {{#each sel.notes}}<div class="dt-note"><span class="ph {{#if face.icon}}ra{{/if}}">{{#if face.img}}<img src="{{face.img}}" alt="">{{else}}{{face.init}}{{/if}}</span><div style="flex:1;min-width:0"><div class="prose">{{{body}}}</div><div class="dim" style="font-size:13px;margin-top:4px"><span style="color:var(--lp-gold)">{{date}}</span> · {{author}}</div></div></div>
-        {{else}}<p class="dim" style="font-style:italic;font-size:15px">Noch keine Notizen zu dieser Fraktion. Notizen über „Anheften an“ hierher heften.</p>{{/each}}
+        {{else}}<p class="dim" style="font-style:italic;font-size:15px">{{localize "LP.NochKeineNotizenZuDieser"}}</p>{{/each}}
       </section>
     </main>
     <aside class="dt-side col" data-align=".pd-head">
       <section class="frame">
-        <h2 class="cap dt-h">Ruf der Gruppe</h2>
+        <h2 class="cap dt-h">{{localize "LP.RufDerGruppe"}}</h2>
         <div class="{{sel.tier.cls}}" style="font-size:26px;font-weight:500;line-height:1.1">{{sel.tier.label}}</div>
         {{#if sel.spread}}<div class="dim" style="font-size:13px;margin:2px 0 10px">{{sel.spread}}</div>{{else}}<div style="height:10px"></div>{{/if}}
         <div class="col" style="gap:6px">
           {{#each sel.reps}}
           <div class="pd-rel {{#if me}}me{{/if}}">
-            <span style="width:96px;flex-shrink:0;font-size:15px;color:#fff;line-height:1.1">{{name}}{{#if me}} (du){{/if}}{{#if member}}<span style="display:block;font-size:11px;color:var(--lp-gold)">Mitglied</span>{{/if}}</span>
+            <span style="width:96px;flex-shrink:0;font-size:15px;color:#fff;line-height:1.1">{{name}}{{#if me}} {{localize "LP.YouParen"}}{{/if}}{{#if member}}<span style="display:block;font-size:11px;color:var(--lp-gold)">{{localize "LP.Mitglied"}}</span>{{/if}}</span>
             <span class="repbar"><span class="{{cls}}" style="{{style}}"></span></span>
             <span class="{{cls}}" style="width:34px;text-align:right;font-weight:700;font-size:14px">{{label}}</span>
           </div>
@@ -39,42 +39,42 @@
         </div>
       </section>
       <section class="frame">
-        <h2 class="cap dt-h">Bekannte Mitglieder</h2>
+        <h2 class="cap dt-h">{{localize "LP.BekannteMitglieder"}}</h2>
         {{#if sel.members.length}}
-        <div class="chron-tiles">{{#each sel.members}}<a class="chron-tile fx-member" {{#unless actorOnly}}data-action="goto" data-page="people" data-id="{{id}}"{{/unless}} title="{{name}}"><span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>{{#if att}}<img class="fx-medal" src="{{att.img}}" alt="{{att.label}}" title="{{att.label}} dir gegenüber">{{/if}}<span class="nm">{{name}}</span>{{#if role}}<span class="ty">{{role}}</span>{{/if}}</a>{{/each}}</div>
-        {{else}}<p class="dim" style="font-style:italic;font-size:14px">Noch keine Mitglieder bekannt.</p>{{/if}}
+        <div class="chron-tiles">{{#each sel.members}}<a class="chron-tile fx-member" {{#unless actorOnly}}data-action="goto" data-page="people" data-id="{{id}}"{{/unless}} title="{{name}}"><span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>{{#if att}}<img class="fx-medal" src="{{att.img}}" alt="{{att.label}}" title="{{localize "LP.DirGegenueber" label=att.label}}">{{/if}}<span class="nm">{{name}}</span>{{#if role}}<span class="ty">{{role}}</span>{{/if}}</a>{{/each}}</div>
+        {{else}}<p class="dim" style="font-style:italic;font-size:14px">{{localize "LP.NochKeineMitgliederBekannt"}}</p>{{/if}}
       </section>
-      {{#if sel.places.length}}<section class="frame"><h2 class="cap dt-h">Orte</h2>
+      {{#if sel.places.length}}<section class="frame"><h2 class="cap dt-h">{{localize "LP.Orte"}}</h2>
         <div class="chron-places">{{#each sel.places}}<a data-action="goto" data-page="places" data-id="{{id}}"><span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span><span class="nm">{{name}}</span>{{#if role}}<span class="ty">{{role}}</span>{{/if}}</a>{{/each}}</div>
       </section>{{/if}}
-      {{#if sel.allies.length}}<section class="frame"><h2 class="cap dt-h">Verbundene Fraktionen</h2>
+      {{#if sel.allies.length}}<section class="frame"><h2 class="cap dt-h">{{localize "LP.VerbundeneFraktionen"}}</h2>
         <div class="dt-chips">{{#each sel.allies}}<a data-action="read" data-id="{{id}}">{{name}}{{#if role}}<span class="dim"> · {{role}}</span>{{/if}}</a>{{/each}}</div>
       </section>{{/if}}
-      {{#if sel.quests.length}}<section class="frame"><h2 class="cap dt-h">Quests</h2>
+      {{#if sel.quests.length}}<section class="frame"><h2 class="cap dt-h">{{localize "LP.Quests"}}</h2>
         {{#each sel.quests}}<a class="dt-line" data-action="goto" data-page="quests" data-id="{{id}}"><span>{{name}}</span><span class="ty">{{role}}</span></a>{{/each}}
       </section>{{/if}}
-      {{#if sel.sessions.length}}<section class="frame"><h2 class="cap dt-h">In der Chronik</h2>
-        {{#each sel.sessions}}<a class="dt-line" data-action="goto" data-page="chronicle" data-id="{{id}}"><span><span class="dim" style="font-size:12px">Sitzung {{no}} · </span>{{title}}</span></a>{{/each}}
+      {{#if sel.sessions.length}}<section class="frame"><h2 class="cap dt-h">{{localize "LP.InDerChronik"}}</h2>
+        {{#each sel.sessions}}<a class="dt-line" data-action="goto" data-page="chronicle" data-id="{{id}}"><span><span class="dim" style="font-size:12px">{{localize "LP.Sitzung4" no=no}} </span>{{title}}</span></a>{{/each}}
       </section>{{/if}}
     </aside>
   </div>
 </div>
 {{else}}
 <main class="col">
-  <div class="head"><h1 class="lp-h1 ts">Fraktionen</h1><span class="ts muted" style="font-size:14px">{{count}}</span></div>
+  <div class="head"><h1 class="lp-h1 ts">{{localize "LP.Fraktionen"}}</h1><span class="ts muted" style="font-size:14px">{{count}}</span></div>
   <div class="frame" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
-    <div style="flex:2 1 220px;min-width:0"><label class="muted" style="display:block;font-size:13px;margin-bottom:4px">Suche</label><input type="text" data-search="factions" value="{{search}}" placeholder="Name …"></div>
+    <div style="flex:2 1 220px;min-width:0"><label class="muted" style="display:block;font-size:13px;margin-bottom:4px">{{localize "LP.Suche"}}</label><input type="text" data-search="factions" value="{{search}}" placeholder="{{localize "LP.Name"}}"></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">{{#each chips}}<button type="button" class="chip {{#if active}}on{{/if}}" data-action="filter" data-value="{{key}}">{{label}}</button>{{/each}}</div>
   </div>
   <div class="grid5">
     {{#each list}}
-    <div role="button" tabindex="0" class="card" data-action="read" data-id="{{id}}" style="position:relative" title="{{name}} öffnen">
+    <div role="button" tabindex="0" class="card" data-action="read" data-id="{{id}}" style="position:relative" title="{{localize "LP.Oeffnen" name=name}}">
       <span class="ph sq" style="border-bottom:1px solid rgba(201,161,90,.55)">{{#if img}}<img src="{{img}}" alt="" class="{{#if icon}}ico{{/if}}">{{else}}<img src="{{../shield}}" alt="" class="ico">{{/if}}</span>
       <span class="tag fx-badge {{tier.cls}}">{{tier.label}}</span>
-      <span class="body"><span class="name">{{name}}</span><span class="muted" style="display:block;font-size:13px">{{kind}}{{#if members}} · {{members}} bekannt{{/if}}</span></span>
+      <span class="body"><span class="name">{{name}}</span><span class="muted" style="display:block;font-size:13px">{{kind}}{{#if members}} · {{localize "LP.NKnown" n=members}}{{/if}}</span></span>
     </div>
-    {{else}}<p class="lp-empty ts">Noch keine Fraktionen bekannt.</p>{{/each}}
+    {{else}}<p class="lp-empty ts">{{localize "LP.NochKeineFraktionenBekannt"}}</p>{{/each}}
   </div>
-  <p class="ts dim" style="font-size:13px">Klick auf eine Fraktion öffnet ihre Seite · Abzeichen = Gesamtruf der Gruppe (Durchschnitt der aktiven Charaktere im dnd5e-Ruf-Register)</p>
+  <p class="ts dim" style="font-size:13px">{{localize "LP.KlickAufEineFraktionOeffnet"}}</p>
 </main>
 {{/if}}

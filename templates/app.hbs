@@ -1,18 +1,18 @@
 <div class="lp-root {{page}}" lang="de" style="background-image:url('{{mood}}')">
   <div class="lp-shade"></div>
   <div class="lp-topbar">
-    {{#if isGM}}<select class="lp-preview {{#if previewing}}on{{/if}}" data-preview title="Ansicht prüfen: so sieht ein Spieler die Seiten">
-      <option value="">Ansicht: Spielleiter</option>
-      {{#each players}}<option value="{{id}}" {{#if selected}}selected{{/if}}>Ansicht: {{name}}</option>{{/each}}
+    {{#if isGM}}<select class="lp-preview {{#if previewing}}on{{/if}}" data-preview title="{{localize "LP.AnsichtPruefenSoSiehtEin"}}">
+      <option value="">{{localize "LP.AnsichtSpielleiter"}}</option>
+      {{#each players}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{localize "LP.Ansicht" name=name}}</option>{{/each}}
     </select>{{/if}}
-    {{#if isGM}}<button type="button" data-action="openForAll" title="Diese Seite bei allen Spielern öffnen">Für alle öffnen</button>{{/if}}
-    <button type="button" data-action="close" title="Zurück zum Spiel (Esc)">Zum Spiel ✕</button>
+    {{#if isGM}}<button type="button" data-action="openForAll" title="{{localize "LP.DieseSeiteBeiAllenSpielern"}}">{{localize "LP.FuerAlleOeffnen"}}</button>{{/if}}
+    <button type="button" data-action="close" title="{{localize "LP.ZurueckZumSpielEsc"}}">{{localize "LP.ZumSpiel"}}</button>
   </div>
   <div class="lp-layout">
     <aside class="lp-side">
       <a class="lp-campaign ts {{#if uppercase}}upper{{/if}}" data-action="nav" data-page="overview">{{title}}</a>
       <div class="lp-divider" aria-hidden="true"></div>
-      <nav class="lp-nav" aria-label="Bereiche">
+      <nav class="lp-nav" aria-label="{{localize "LP.Bereiche"}}">
         {{#each nav}}
         <div role="button" tabindex="0" class="navb {{#if active}}on{{/if}}" data-action="nav" data-page="{{key}}">
           <span class="ra" aria-hidden="true" style="font-size:19px;width:22px;text-align:center">{{icon}}</span>

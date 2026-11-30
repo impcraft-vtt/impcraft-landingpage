@@ -1,6 +1,6 @@
 import { EditorWindow } from "./editor.js";
 import { pickChronicleImage, refreshChronicleImages } from "./gallery.js";
-import { MODULE_ID, PATH, getSetting, setSetting, fromUuidSafe, setPreview, worldDate } from "./util.js";
+import { MODULE_ID, PATH, getSetting, setSetting, fromUuidSafe, setPreview, worldDate, t } from "./util.js";
 import { common, BUILDERS } from "./pages.js";
 import * as chron from "./data/chronicle.js";
 import * as notes from "./data/notes.js";
@@ -73,8 +73,11 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const over = r.right - (frame.right - 12);
       if (over > 0) pop.style.left = `${-Math.min(over, r.left - frame.left - 12)}px`;
     };
-    search.addEventListener("focus", () => { pop.hidden = false; filter(); place(); });
-    search.addEventListener("input", filter);
+    const open = () => { pop.hidden = false; filter(); place(); };
+    // Also on click/typing: a field that kept its focus does not fire "focus" again after the list was closed.
+    search.addEventListener("focus", open);
+    search.addEventListener("click", open);
+    search.addEventListener("input", open);
     search.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { pop.hidden = true; search.blur(); } if (ev.key === "Enter") { ev.preventDefault(); choose(items.find((li) => !li.hidden)); } });
     root.querySelectorAll("[data-pin-filter]").forEach((b) => b.addEventListener("mousedown", (ev) => {
       ev.preventDefault(); group = b.dataset.pinFilter;
@@ -216,12 +219,12 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /* ---------------- chronicle */
   static async #newSession() {
     if (!game.user.isGM) return;
-    if (!getSetting("chronicleFolder")) return ui.notifications.warn("Kein Chronik-Ordner gewählt (Verwaltung › Datenquellen).");
+    if (!getSetting("chronicleFolder")) return ui.notifications.warn(t("NoChronicleFolder"));
     // The session is only created when the editor is saved – cancelling leaves nothing behind.
-    new EditorWindow({ newSession: true, title: `Neue Sitzung ${chron.nextSessionNumber()}` }).render(true);
+    new EditorWindow({ newSession: true, title: t("NewSessionN", { no: chron.nextSessionNumber() }) }).render(true);
   }
   static async #releaseSession(event, target) { if (game.user.isGM) await chron.releaseSession(game.journal.get(target.dataset.id)); }
-  static async #newSessionStart() { if (game.user.isGM) { await setSetting("lastSessionStart", Date.now()); ui.notifications.info("„Neu seit der letzten Sitzung“ zurückgesetzt."); } }
+  static async #newSessionStart() { if (game.user.isGM) { await setSetting("lastSessionStart", Date.now()); ui.notifications.info(t("NewReset")); } }
 
   /* ---------------- lore & notes */
   static async #rumor(event, target) { if (game.user.isGM) await cycleRumor(game.journal.get(target.dataset.id)); }
@@ -233,7 +236,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const parse = (raw) => { const [type, uuid, ...rest] = (raw || "").split("|"); return { type, uuid, label: rest.join("|") }; };
     const pin = parse(form.querySelector("[name=pin]")?.value);
     const as = parse(form.querySelector("select[name=as]")?.value);
-    if (form.hasAttribute("data-voice") && !as.type) return ui.notifications.warn("Bitte zuerst einen NSC bzw. eine Art wählen (im Codex muss mindestens ein NSC existieren).");
+    if (form.hasAttribute("data-voice") && !as.type) return ui.notifications.warn(t("PickVoiceFirst"));
     if (this.state.notes) { this.state.notes.draft = ""; this.state.notes.compose = false; }
     this._skipDraft = true;
     await notes.addNote(form.dataset.kind, { text, html: !!editor, pin: pin.uuid ? pin : null, as: as.type ? { type: as.type, uuid: as.uuid || null, label: as.label } : null });
@@ -241,7 +244,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #editNote(event, target) {
     const kind = target.dataset.kind;
     const note = (kind === "groupNotes" ? notes.groupNotes() : notes.privateNotes(false)).find((n) => n.id === target.dataset.id && n.mine);
-    if (note) new EditorWindow({ note: { ...note, kind }, title: "Notiz bearbeiten" }).render(true);
+    if (note) new EditorWindow({ note: { ...note, kind }, title: t("EditNote") }).render(true);
   }
   static #noteToggle(event, target) {
     const st = (this.state.notes ??= {});
@@ -250,7 +253,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
     st.open = [...open];
     const clip = this.element.querySelector(`[data-note-clip="${target.dataset.id}"]`);
     clip?.classList.toggle("open", open.has(target.dataset.id));
-    target.textContent = open.has(target.dataset.id) ? "Weniger" : "Weiterlesen";
+    target.textContent = open.has(target.dataset.id) ? t("Less") : t("ReadMore");
   }
   static async #composeOpen() {
     (this.state.notes ??= {}).compose = true;
@@ -264,14 +267,14 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
   static async #archiveNote(event, target) { await notes.setArchived(target.dataset.kind, target.dataset.id, target.dataset.author, !target.dataset.off); }
-  static async #shareNote(event, target) { await notes.shareNote(target.dataset.id); ui.notifications.info("Notiz für die Gruppe freigegeben."); }
+  static async #shareNote(event, target) { await notes.shareNote(target.dataset.id); ui.notifications.info(t("NoteShared")); }
   static async #archiveSession(event, target) { await chron.setSessionArchived(game.journal.get(target.dataset.id), !target.dataset.off); }
   static async #deleteSession(event, target) {
     const entry = game.journal.get(target.dataset.id);
     if (!game.user.isGM || !entry) return;
-    const ok = await DialogV2().confirm({ window: { title: "Sitzung löschen" },
-      content: `<p><strong>${entry.name}</strong> wird endgültig gelöscht, samt allen Seiten. Das lässt sich nicht rückgängig machen.</p>` }).catch(() => false);
-    if (ok) { await entry.delete(); await chron.renumberSessions(); ui.notifications.info(`Gelöscht: ${entry.name}`); }
+    const ok = await DialogV2().confirm({ window: { title: t("DeleteSession") },
+      content: `<p>${t("DeleteSessionText", { name: `<strong>${entry.name}</strong>` })}</p>` }).catch(() => false);
+    if (ok) { await entry.delete(); await chron.renumberSessions(); ui.notifications.info(t("Deleted", { name: entry.name })); }
   }
   static #chronJump(event, target) {
     this.element.querySelector(`[data-chapter="${target.dataset.chapter}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -295,7 +298,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
       await setSetting("autoOpen", !!fd.autoOpen);
       await setSetting("gmNoteImage", (fd.gmNoteImage || "").trim());
       await setSetting("bylineGm", (fd.bylineGm ?? "").trim());
-      await setSetting("bylinePlayer", (fd.bylinePlayer || "").trim() || "Aus dem Tagebuch von {name}, {klasse}");
+      await setSetting("bylinePlayer", (fd.bylinePlayer || "").trim());
       const menu = {};
       for (const k of ["group", "chronicle", "quests", "people", "places", "factions", "notes", "lore"]) menu[k] = !!fd[`menu.${k}`];
       await setSetting("menu", menu);
@@ -317,7 +320,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
       await setSetting("gmReadsPrivate", !!fd.gmReadsPrivate);
       await setSetting("renownTiers", { allied: Number(fd.allied), friendly: Number(fd.friendly), wary: Number(fd.wary), hostile: Number(fd.hostile) });
     }
-    ui.notifications.info("Gespeichert.");
+    ui.notifications.info(t("Saved"));
   }
   static async #setMood(event, target) { if (game.user.isGM) await setSetting("mood", target.dataset.path); }
   static #browseGmImage() {
@@ -334,7 +337,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #addChapter() {
     const list = chron.chapters();
     const id = foundry.utils.randomID();
-    list.push({ id, label: `Kapitel ${list.length + 1}`, name: "Neues Kapitel", teaser: "" });
+    list.push({ id, label: t("ChapterN", { n: list.length + 1 }), name: t("NewChapter"), teaser: "" });
     await setSetting("chapters", list);
     await setSetting("currentChapter", id);
   }
@@ -342,13 +345,13 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const form = target.closest("[data-admin-form]");
     const fd = new foundry.applications.ux.FormDataExtended(form).object;
     await titles.awardTitle(game.actors.get(fd.actor), { name: fd.name, kind: fd.kind, source: fd.source, why: fd.why, announce: !!fd.announce });
-    ui.notifications.info("Titel verliehen.");
+    ui.notifications.info(t("TitleAwarded"));
   }
   static async #revoke(event, target) { await titles.revokeTitle(game.actors.get(target.dataset.actor), target.dataset.id); }
   static #openForAll() {
     if (!game.user.isGM) return;
     game.socket.emit(`module.${MODULE_ID}`, { action: "open", page: this.state.page === "admin" ? "overview" : this.state.page });
-    ui.notifications.info("Landingpage bei allen Spielern geöffnet.");
+    ui.notifications.info(t("OpenedForAll"));
   }
 }
 

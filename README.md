@@ -1,6 +1,6 @@
-# Impcraft · Landingpage (v0.2.2)
+# Impcraft · Landingpage (v0.3.0)
 
-Spieler-Startseite als Vollbild-Overlay für Foundry VTT V13/V14 mit dnd5e 6.x.
+Spieler-Startseite als Vollbild-Overlay (Deutsch und Englisch) für Foundry VTT V13/V14 mit dnd5e 6.x.
 Liest Campaign-Codex-Einträge (NSC, Orte, Regionen, Fraktionen, Quests) und die Charakterbögen.
 
 ## Installation
@@ -77,6 +77,7 @@ Unsichtbare Ziele (`visible: false`) bleiben verborgen.
 - Icon-Schrift **RPG Awesome** (https://github.com/nagoshiashumari/Rpg-Awesome): SIL Open Font License 1.1 (`assets/fonts/RPG-Awesome-OFL.txt`). Auch die Symbole in den Haltungs-Medaillons stammen daraus.
 
 ## Änderungen
+- **0.3.0** – Mehrsprachig: Deutsch und Englisch (folgt der Foundry-Spracheinstellung). Alle Oberflächentexte, Meldungen, Einstellungen und Fenster übersetzt · Ingame-Datum im Format der Sprache · neue Chronik-Journals heißen „Sitzung N“ bzw. „Session N“ · Chronik-Zeilen (Bylines) haben je Sprache einen Standard, solange in der Verwaltung nichts eingetragen ist; Platzhalter {klasse} oder {class} · Lore-Ordner „Creature“ werden als Bestiarium erkannt.
 - **0.2.2** – Live-Test-Fixes: Kampagnentitel wurde zu klein (Messung korrigiert) · Anheften-Liste bleibt im Kasten und liegt über den Notizen.
 - **0.2.1** – Fraktionen mit eigener Detailseite wie Personen und Orte: Beschreibung aus Campaign Codex, Gesamtruf und Einzelruf, bekannte Mitglieder mit Rolle und Haltung, Orte, verbundene Fraktionen, Quests, Chronik, angeheftete Notizen und Gerüchte · NSC-Fraktionen werden aus allen Codex-Verknüpfungen erkannt · Chronik-Detail: „freigeben“ direkt am Eintrag, Zurück-Link heißt „Zurück zur Chronik“ · Anheften-Suche bleibt im Kasten · Kampagnentitel passt sich nach dem Laden der Schrift an · Editor-, Auswahl- und Bildfenster im Landingpage-Blau · Fraktionsbilder (Icons) überdecken das Ruf-Abzeichen nicht mehr.
 - **0.2.0** – Umbenannt in `impcraft-landingpage` (Marke Impcraft, GitHub-Repo mit Manifest-URL) · alle UI-Grafiken neu und selbst gezeichnet als SVG (Rahmen mit unterbrochener Goldlinie, Buttons, HP-Leiste, Trenner, RK-Schild, Ziel-Sterne, Haltungs-Medaillons) · keine Adobe-Stock-Grafiken mehr. Hinweis: Einstellungen und Notizen aus `landingpage-hub` werden nicht übernommen; das alte Modul bitte deinstallieren.

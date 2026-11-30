@@ -5,15 +5,15 @@
   <div class="muted" style="font-size:14px">{{sel.kind}}</div>
   {{#if sel.known}}
     {{#if full}}{{#if sel.desc}}<p class="clamp5" style="margin-top:12px;font-size:16px;line-height:1.6;color:#E4DCCB">{{sel.desc}}</p>
-    {{#if sel.long}}<button type="button" class="textbtn" data-action="read" style="margin-top:8px;font-size:15px">Vollständig lesen →</button>{{/if}}{{/if}}{{/if}}
+    {{#if sel.long}}<button type="button" class="textbtn" data-action="read" style="margin-top:8px;font-size:15px">{{localize "LP.VollstaendigLesen"}}</button>{{/if}}{{/if}}{{/if}}
     {{#if sel.people.length}}
-    <h3 class="cap" style="margin:16px 0 8px">Hier anzutreffen</h3>
+    <h3 class="cap" style="margin:16px 0 8px">{{localize "LP.HierAnzutreffen"}}</h3>
     <div style="display:flex;flex-wrap:wrap;gap:8px">{{#each sel.people}}<a class="pchip" data-action="goto" data-page="people" data-id="{{id}}"><span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>{{name}}</a>{{/each}}</div>
     {{/if}}
     {{#if sel.subs.length}}<h3 class="cap" style="margin:16px 0 8px">{{sel.subHead}}</h3>{{#each sel.subs}}<div style="font-size:15px;color:#E4DCCB;border-bottom:1px dotted rgba(201,161,90,.3);padding:4px 0">{{this}}</div>{{/each}}{{/if}}
-    {{#if sel.quests.length}}<h3 class="cap" style="margin:16px 0 8px">Quests</h3>{{#each sel.quests}}<div style="font-size:15px;color:var(--lp-gold)">{{this}}</div>{{/each}}{{/if}}
-    {{#if sel.visitsLabel}}<p style="margin-top:16px;font-size:14px;color:#C9C1AE">Besucht in <a data-action="nav" data-page="chronicle">{{sel.visitsLabel}}</a></p>{{/if}}
+    {{#if sel.quests.length}}<h3 class="cap" style="margin:16px 0 8px">{{localize "LP.Quests"}}</h3>{{#each sel.quests}}<div style="font-size:15px;color:var(--lp-gold)">{{this}}</div>{{/each}}{{/if}}
+    {{#if sel.visitsLabel}}<p style="margin-top:16px;font-size:14px;color:#C9C1AE">{{localize "LP.BesuchtIn"}} <a data-action="nav" data-page="chronicle">{{sel.visitsLabel}}</a></p>{{/if}}
   {{else}}
-    <p style="margin-top:12px;font-size:15px;font-style:italic;color:#9AA6BF">Ihr kennt diesen Ort nur vom Hörensagen.</p>
+    <p style="margin-top:12px;font-size:15px;font-style:italic;color:#9AA6BF">{{localize "LP.IhrKenntDiesenOrtNur"}}</p>
   {{/if}}
 </article>

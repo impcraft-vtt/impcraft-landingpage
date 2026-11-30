@@ -1,10 +1,10 @@
 {{#if reading}}
 <div class="chron-read">
   <main class="chron-read-main">
-    <button type="button" class="textbtn" data-action="back" style="font-size:16px">← Zurück zur Chronik</button>
+    <button type="button" class="textbtn" data-action="back" style="font-size:16px">{{localize "LP.ZurueckZurChronik"}}</button>
     <article style="margin-top:14px">
       {{#if sel.image}}<div class="chron-hero"><img src="{{sel.image}}" alt=""></div>{{/if}}
-      <div class="cap ts" style="margin-top:18px">{{#if sel.chapterLabel}}{{sel.chapterLabel}} · {{/if}}Sitzung {{sel.no}}</div>
+      <div class="cap ts" style="margin-top:18px">{{#if sel.chapterLabel}}{{sel.chapterLabel}} · {{/if}}{{localize "LP.Sitzung" no=sel.no}}</div>
       <h1 class="ts" style="margin-top:6px;font-size:40px;font-weight:500;color:#fff;line-height:1.1">{{sel.title}}</h1>
       {{#if sel.byline}}<p class="ts chron-byline">{{sel.byline}}</p>{{/if}}
       <div class="lp-divider" aria-hidden="true"></div>
@@ -13,32 +13,32 @@
   </main>
   <aside class="chron-read-side col" data-align=".chron-hero, article">
     <section class="frame">
-      <h3 class="cap" style="margin-bottom:10px">Sitzung {{sel.no}}</h3>
+      <h3 class="cap" style="margin-bottom:10px">{{localize "LP.Sitzung" no=sel.no}}</h3>
       <dl class="chron-facts">
-        {{#if sel.chapterName}}<dt>Kapitel</dt><dd>{{sel.chapterName}}</dd>{{/if}}
-        {{#if sel.date}}<dt>Ingame</dt><dd>{{sel.date}}</dd>{{/if}}
-        <dt>Chronist</dt><dd>{{sel.chronicler}}</dd>
+        {{#if sel.chapterName}}<dt>{{localize "LP.Kapitel"}}</dt><dd>{{sel.chapterName}}</dd>{{/if}}
+        {{#if sel.date}}<dt>{{localize "LP.Ingame"}}</dt><dd>{{sel.date}}</dd>{{/if}}
+        <dt>{{localize "LP.Chronist"}}</dt><dd>{{sel.chronicler}}</dd>
       </dl>
-      {{#if sel.draft}}<p class="tag" style="display:inline-block;margin-top:8px;color:var(--lp-gold);font-style:italic;text-transform:none;letter-spacing:0">Entwurf · nur SL</p>{{/if}}
-      {{#if sel.canEdit}}<div style="margin-top:10px;display:flex;gap:14px">{{#if sel.draft}}{{#if isGM}}<button type="button" class="textbtn" data-action="releaseSession" data-id="{{sel.id}}" style="font-size:14px">freigeben</button>{{/if}}{{/if}}<button type="button" class="textbtn" data-action="editSession" data-id="{{sel.id}}" style="font-size:14px">bearbeiten</button></div>{{else}}{{#if sel.draft}}{{#if isGM}}<div style="margin-top:10px"><button type="button" class="textbtn" data-action="releaseSession" data-id="{{sel.id}}" style="font-size:14px">freigeben</button></div>{{/if}}{{/if}}{{/if}}
+      {{#if sel.draft}}<p class="tag" style="display:inline-block;margin-top:8px;color:var(--lp-gold);font-style:italic;text-transform:none;letter-spacing:0">{{localize "LP.EntwurfNurSL"}}</p>{{/if}}
+      {{#if sel.canEdit}}<div style="margin-top:10px;display:flex;gap:14px">{{#if sel.draft}}{{#if isGM}}<button type="button" class="textbtn" data-action="releaseSession" data-id="{{sel.id}}" style="font-size:14px">{{localize "LP.Freigeben"}}</button>{{/if}}{{/if}}<button type="button" class="textbtn" data-action="editSession" data-id="{{sel.id}}" style="font-size:14px">{{localize "LP.Bearbeiten"}}</button></div>{{else}}{{#if sel.draft}}{{#if isGM}}<div style="margin-top:10px"><button type="button" class="textbtn" data-action="releaseSession" data-id="{{sel.id}}" style="font-size:14px">{{localize "LP.Freigeben"}}</button></div>{{/if}}{{/if}}{{/if}}
     </section>
     {{#if sel.hasLinks}}<section class="frame">
-      <h3 class="cap" style="margin-bottom:10px">In dieser Sitzung</h3>
-      {{#if sel.people.length}}<h4 class="chron-sub">Personen</h4>
+      <h3 class="cap" style="margin-bottom:10px">{{localize "LP.InDieserSitzung"}}</h3>
+      {{#if sel.people.length}}<h4 class="chron-sub">{{localize "LP.Personen"}}</h4>
       <div class="chron-tiles">{{#each sel.people}}<a class="chron-tile" data-action="goto" data-page="people" data-id="{{id}}" title="{{name}}">
         <span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span><span class="nm">{{name}}</span></a>{{/each}}</div>{{/if}}
-      {{#if sel.places.length}}<h4 class="chron-sub" {{#if sel.people.length}}style="margin-top:14px"{{/if}}>Orte</h4>
+      {{#if sel.places.length}}<h4 class="chron-sub" {{#if sel.people.length}}style="margin-top:14px"{{/if}}>{{localize "LP.Orte"}}</h4>
       <div class="chron-places">{{#each sel.places}}<a data-action="goto" data-page="places" data-id="{{id}}">
-        <span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span><span class="nm">{{name}}</span>{{#if region}}<span class="ty">Region</span>{{/if}}</a>{{/each}}</div>{{/if}}
+        <span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span><span class="nm">{{name}}</span>{{#if region}}<span class="ty">{{localize "LP.Region"}}</span>{{/if}}</a>{{/each}}</div>{{/if}}
     </section>{{/if}}
     <section class="frame">
-      <h3 class="cap" style="margin-bottom:10px">Ergänzungen der Gruppe</h3>
+      <h3 class="cap" style="margin-bottom:10px">{{localize "LP.ErgaenzungenDerGruppe"}}</h3>
       {{#each sel.notes}}<div style="border-left:2px solid rgba(226,190,118,.6);padding:4px 10px;font-size:15px;margin-bottom:8px">{{text}}<div class="dim" style="font-size:12px;margin-top:2px">{{author}}</div></div>
-      {{else}}<p class="dim" style="font-style:italic;font-size:14px">Noch keine Ergänzungen. Gruppennotizen an diese Sitzung heften.</p>{{/each}}
+      {{else}}<p class="dim" style="font-style:italic;font-size:14px">{{localize "LP.NochKeineErgaenzungenGruppennotizenAn"}}</p>{{/each}}
     </section>
     {{#if sel.navPresent}}<section class="frame chron-nav">
-      {{#if sel.prev}}<a data-action="read" data-id="{{sel.prev.id}}"><span class="ph">{{#if sel.prev.image}}<img src="{{sel.prev.image}}" alt="">{{/if}}</span><span><span class="cap" style="font-size:11px">← Sitzung {{sel.prev.no}}</span><span class="t">{{sel.prev.title}}</span></span></a>{{/if}}
-      {{#if sel.next}}<a data-action="read" data-id="{{sel.next.id}}"><span class="ph">{{#if sel.next.image}}<img src="{{sel.next.image}}" alt="">{{/if}}</span><span><span class="cap" style="font-size:11px">Sitzung {{sel.next.no}} →</span><span class="t">{{sel.next.title}}</span></span></a>{{/if}}
+      {{#if sel.prev}}<a data-action="read" data-id="{{sel.prev.id}}"><span class="ph">{{#if sel.prev.image}}<img src="{{sel.prev.image}}" alt="">{{/if}}</span><span><span class="cap" style="font-size:11px">{{localize "LP.Sitzung2" no=sel.prev.no}}</span><span class="t">{{sel.prev.title}}</span></span></a>{{/if}}
+      {{#if sel.next}}<a data-action="read" data-id="{{sel.next.id}}"><span class="ph">{{#if sel.next.image}}<img src="{{sel.next.image}}" alt="">{{/if}}</span><span><span class="cap" style="font-size:11px">{{localize "LP.Sitzung3" no=sel.next.no}}</span><span class="t">{{sel.next.title}}</span></span></a>{{/if}}
     </section>{{/if}}
   </aside>
 </div>
@@ -46,12 +46,12 @@
 <div class="row" style="align-items:flex-start">
 <main class="col" style="flex:2 1 0;min-width:0">
   <div class="head">
-    <h1 class="lp-h1 ts">Chronik</h1>
+    <h1 class="lp-h1 ts">{{localize "LP.Chronik"}}</h1>
     {{#if isGM}}<div style="display:flex;gap:10px;align-items:center">
-      <button type="button" class="chip {{#if showArchive}}on{{/if}}" data-action="chronArchive">Archiv{{#if archivedCount}} ({{archivedCount}}){{/if}}</button>
-      {{#unless showArchive}}<div role="button" tabindex="0" class="navb small" data-action="newSession">Neue Sitzung</div>{{/unless}}</div>{{/if}}
+      <button type="button" class="chip {{#if showArchive}}on{{/if}}" data-action="chronArchive">{{localize "LP.Archive"}}{{#if archivedCount}} ({{archivedCount}}){{/if}}</button>
+      {{#unless showArchive}}<div role="button" tabindex="0" class="navb small" data-action="newSession">{{localize "LP.NeueSitzung"}}</div>{{/unless}}</div>{{/if}}
   </div>
-  {{#unless hasFolder}}<p class="lp-empty ts">Kein Chronik-Ordner gewählt (Verwaltung › Datenquellen).</p>{{/unless}}
+  {{#unless hasFolder}}<p class="lp-empty ts">{{localize "LP.KeinChronikOrdnerGewaehltVerwaltung"}}</p>{{/unless}}
   {{#each chapters}}
   <section class="col" style="gap:10px" data-chapter="{{idx}}">
     <h2 class="cap ts" style="margin-top:6px">{{name}}</h2>
@@ -59,34 +59,34 @@
     <div class="listrow" style="gap:18px;padding:12px;align-items:stretch" data-action="read" data-id="{{id}}">
       <span class="ph wide" style="width:210px;flex-shrink:0;border:1px solid rgba(201,161,90,.45)">{{#if image}}<img src="{{image}}" alt="">{{/if}}</span>
       <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
-        <span style="display:flex;justify-content:space-between;gap:10px"><span class="cap" style="font-size:12px">Sitzung {{no}}{{#if date}} · {{date}}{{/if}}</span>
-          <span style="display:flex;gap:10px;align-items:center">{{#if draft}}<span class="tag" style="color:var(--lp-gold);font-style:italic;text-transform:none;letter-spacing:0">Entwurf · nur SL</span>{{#if ../../isGM}}<button type="button" class="textbtn" data-action="releaseSession" data-id="{{id}}" style="font-size:13px">freigeben</button>{{/if}}{{/if}}{{#if canEdit}}<button type="button" class="textbtn" data-action="editSession" data-id="{{id}}" style="font-size:13px">bearbeiten</button>{{/if}}{{#if ../../isGM}}{{#if archived}}<button type="button" class="textbtn" data-action="archiveSession" data-off="1" data-id="{{id}}" style="font-size:13px">wiederherstellen</button><button type="button" class="textbtn" data-action="deleteSession" data-id="{{id}}" style="font-size:13px">löschen</button>{{else}}<button type="button" class="textbtn" data-action="archiveSession" data-id="{{id}}" style="font-size:13px">archivieren</button><button type="button" class="textbtn" data-action="deleteSession" data-id="{{id}}" style="font-size:13px">löschen</button>{{/if}}{{/if}}</span></span>
+        <span style="display:flex;justify-content:space-between;gap:10px"><span class="cap" style="font-size:12px">{{localize "LP.Sitzung" no=no}}{{#if date}} · {{date}}{{/if}}</span>
+          <span style="display:flex;gap:10px;align-items:center">{{#if draft}}<span class="tag" style="color:var(--lp-gold);font-style:italic;text-transform:none;letter-spacing:0">{{localize "LP.EntwurfNurSL"}}</span>{{#if ../../isGM}}<button type="button" class="textbtn" data-action="releaseSession" data-id="{{id}}" style="font-size:13px">{{localize "LP.Freigeben"}}</button>{{/if}}{{/if}}{{#if canEdit}}<button type="button" class="textbtn" data-action="editSession" data-id="{{id}}" style="font-size:13px">{{localize "LP.Bearbeiten"}}</button>{{/if}}{{#if ../../isGM}}{{#if archived}}<button type="button" class="textbtn" data-action="archiveSession" data-off="1" data-id="{{id}}" style="font-size:13px">{{localize "LP.Wiederherstellen"}}</button><button type="button" class="textbtn" data-action="deleteSession" data-id="{{id}}" style="font-size:13px">{{localize "LP.Loeschen"}}</button>{{else}}<button type="button" class="textbtn" data-action="archiveSession" data-id="{{id}}" style="font-size:13px">{{localize "LP.Archivieren"}}</button><button type="button" class="textbtn" data-action="deleteSession" data-id="{{id}}" style="font-size:13px">{{localize "LP.Loeschen"}}</button>{{/if}}{{/if}}</span></span>
         <span class="t" style="font-size:23px">{{title}}</span>
         <span class="clamp2" style="font-size:15px;line-height:1.5;color:#D9D2C2">{{excerpt}}</span>
         <span style="display:flex;align-items:center;gap:6px;margin-top:4px">
           {{#each faces}}<span class="ph" style="width:26px;height:26px;border:1px solid rgba(201,161,90,.5)" title="{{name}}">{{#if img}}<img src="{{img}}" alt="{{name}}">{{else}}{{init}}{{/if}}</span>{{/each}}
-          <span class="dim" style="font-size:13px;margin-left:6px">Chronist: {{chronicler}}</span>
+          <span class="dim" style="font-size:13px;margin-left:6px">{{localize "LP.Chronist2" chronicler=chronicler}}</span>
         </span>
       </span>
     </div>
     {{/each}}
   </section>
-  {{else}}{{#if hasFolder}}<p class="lp-empty ts">{{#if search}}Nichts gefunden für „{{search}}“.{{else}}{{#if showArchive}}Das Archiv ist leer.{{else}}Noch keine Sitzungen.{{/if}}{{/if}}</p>{{/if}}{{/each}}
+  {{else}}{{#if hasFolder}}<p class="lp-empty ts">{{#if search}}{{localize "LP.NothingFoundFor" search=search}}{{else}}{{#if showArchive}}{{localize "LP.ArchiveEmpty"}}{{else}}{{localize "LP.NoSessionsYet"}}{{/if}}{{/if}}</p>{{/if}}{{/each}}
 </main>
 <aside class="col chron-side" data-align=".listrow">
   <section class="frame">
-    <h3 class="cap" style="margin-bottom:8px">Suchen</h3>
-    <input type="text" data-search="chronicle" value="{{search}}" placeholder="z. B. Grünest, Mara …" style="width:100%">
-    {{#if search}}<p class="dim" style="font-size:13px;margin-top:6px">{{hits}} Sitzung(en) gefunden</p>{{/if}}
-    {{#if toc.length}}<h3 class="cap" style="margin:16px 0 6px">Kapitel</h3>
+    <h3 class="cap" style="margin-bottom:8px">{{localize "LP.Suchen"}}</h3>
+    <input type="text" data-search="chronicle" value="{{search}}" placeholder="{{localize "LP.ZBGruenestMara"}}" style="width:100%">
+    {{#if search}}<p class="dim" style="font-size:13px;margin-top:6px">{{localize "LP.SitzungEnGefunden" hits=hits}}</p>{{/if}}
+    {{#if toc.length}}<h3 class="cap" style="margin:16px 0 6px">{{localize "LP.Kapitel"}}</h3>
     <ol class="lp-toc">{{#each toc}}<li role="button" tabindex="0" data-action="chronJump" data-chapter="{{idx}}"><span style="flex:1">{{name}}</span><span class="n">{{n}}</span></li>{{/each}}</ol>{{/if}}
   </section>
   <section class="frame">
-    <h3 class="cap" style="margin-bottom:10px">Wiederkehrende Gesichter</h3>
+    <h3 class="cap" style="margin-bottom:10px">{{localize "LP.WiederkehrendeGesichter"}}</h3>
     {{#each faces}}<a data-action="goto" data-page="people" data-id="{{id}}" class="face-row">
       <span class="ph thumb" style="width:40px;height:40px">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>
       <span style="flex:1;min-width:0">{{name}}</span><span class="dim" style="font-size:13px">{{count}}</span></a>
-    {{else}}<p class="dim" style="font-style:italic;font-size:14px">Noch niemand. Personen beim Bearbeiten einer Sitzung unter „Personen &amp; Orte“ hinzufügen.</p>{{/each}}
+    {{else}}<p class="dim" style="font-style:italic;font-size:14px">{{localize "LP.NochNiemandPersonenBeimBearbeiten"}}</p>{{/each}}
   </section>
 </aside>
 </div>

@@ -1,4 +1,4 @@
-import { MODULE_ID, getSetting, safe, visibility, OWN, ICON } from "../util.js";
+import { MODULE_ID, getSetting, safe, visibility, OWN, ICON, t } from "../util.js";
 import { codexType, image } from "./codex.js";
 import { categories, entries as loreEntries } from "./lore.js";
 import { characters } from "./party.js";
@@ -18,13 +18,13 @@ export async function stampRevealed(doc) {
 }
 
 const TYPE = {
-  npc: { label: "Person", page: "people", icon: ICON.people },
-  location: { label: "Ort", page: "places", icon: ICON.places },
-  region: { label: "Region", page: "places", icon: ICON.places },
-  tag: { label: "Fraktion", page: "factions", icon: ICON.factions },
-  quest: { label: "Quest", page: "quests", icon: ICON.quests }
+  npc: { get label() { return t("Type.npc"); }, page: "people", icon: ICON.people },
+  location: { get label() { return t("Type.location"); }, page: "places", icon: ICON.places },
+  region: { get label() { return t("Type.region"); }, page: "places", icon: ICON.places },
+  tag: { get label() { return t("Type.tag"); }, page: "factions", icon: ICON.factions },
+  quest: { get label() { return t("Type.quest"); }, page: "quests", icon: ICON.quests }
 };
-const LORE = { rumor: "Gerücht", handout: "Handout", beast: "Kreatur", world: "Weltwissen" };
+const LORE = { get rumor() { return t("LoreKind.rumor"); }, get handout() { return t("LoreKind.handout"); }, get beast() { return t("LoreKind.beast"); }, get world() { return t("LoreKind.world"); } };
 
 /**
  * When a journal became visible to players: the stamp set by the GM client, or – for entries
@@ -52,8 +52,8 @@ export function news(limit = 6, since = Number(getSetting("lastSessionStart")) |
     }
   }
   for (const a of characters()) {
-    for (const t of titles(a)) {
-      if (t.announce && t.awardedAt > since) items.push({ at: t.awardedAt, name: `${a.name.split(" ")[0]}: „${t.name}“`, label: "Titel", page: "group", id: a.id, img: "", icon: ICON.admin });
+    for (const ti of titles(a)) {
+      if (ti.announce && ti.awardedAt > since) items.push({ at: ti.awardedAt, name: `${a.name.split(" ")[0]}: „${ti.name}“`, label: t("Type.title"), page: "group", id: a.id, img: "", icon: ICON.admin });
     }
   }
   return items.sort((a, b) => b.at - a.at).slice(0, limit);

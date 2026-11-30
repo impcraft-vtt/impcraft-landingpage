@@ -1,4 +1,4 @@
-import { MODULE_ID, getSetting, setSetting, safe, OWN, visibility, worldDate } from "../util.js";
+import { MODULE_ID, getSetting, setSetting, safe, OWN, visibility, worldDate, t } from "../util.js";
 import * as codex from "./codex.js";
 
 export function chapters() {
@@ -63,7 +63,7 @@ export async function renumberSessions() {
   const updates = [];
   sessionJournals().forEach((j, i) => {
     const meta = j.getFlag(MODULE_ID, "session") || {};
-    const name = `Sitzung ${i + 1}: ${meta.title || "Ohne Titel"}`;
+    const name = t("SessionName", { no: i + 1, title: meta.title || t("Untitled") });
     if (j.name !== name || Number(meta.no) !== i + 1) updates.push({ _id: j.id, name, [`flags.${MODULE_ID}.session.no`]: i + 1 });
   });
   if (updates.length) await JournalEntry.updateDocuments(updates);
@@ -72,25 +72,25 @@ export async function renumberSessions() {
 /** "Aus dem Tagebuch von Mara Dorn, Waldläuferin" – from the chronicler's character, or the GM's line from Verwaltung. */
 export function byline(session) {
   const user = session.chroniclerUser;
-  if (!user || user.isGM) return String(getSetting("bylineGm") || "").trim();
+  if (!user || user.isGM) return String(getSetting("bylineGm") || t("BylineGmDefault")).trim();
   const actor = user.character;
   const classes = actor ? Object.values(actor.classes ?? {}).map((c) => c.name).filter(Boolean).join(" / ")
     || (actor.itemTypes?.class ?? []).map((c) => c.name).join(" / ") : "";
-  const tpl = String(getSetting("bylinePlayer") || "Aus dem Tagebuch von {name}, {klasse}");
-  return tpl.replace("{name}", actor?.name || user.name).replace("{klasse}", classes).replace(/,\s*$/, "").replace(/,\s*([.!?]|$)/, "$1").trim();
+  const tpl = String(getSetting("bylinePlayer") || t("BylinePlayerDefault"));
+  return tpl.replace("{name}", actor?.name || user.name).replace(/\{(klasse|class)\}/, classes).replace(/,\s*$/, "").replace(/,\s*([.!?]|$)/, "$1").trim();
 }
 
 /** GM: create a new session entry and mark the start of a new session for "Neu seit der letzten Sitzung". */
 export async function createSession({ title, chronicler, chapter, date, image, links, content }) {
   const f = folder();
-  if (!f) throw new Error("Kein Chronik-Ordner gewählt (Verwaltung › Datenquellen).");
+  if (!f) throw new Error(t("NoChronicleFolder"));
   const no = nextSessionNumber();
   const ownership = { default: OWN().NONE };
   if (chronicler) ownership[chronicler] = OWN().OWNER;
   const entry = await JournalEntry.create({
-    name: `Sitzung ${no}: ${title || "Ohne Titel"}`, folder: f.id, ownership,
-    flags: { [MODULE_ID]: { session: { no, title: title || "Ohne Titel", chronicler: chronicler || null, chapter: chapter || currentChapter()?.id || null, date: date || worldDate() || "", image: image || "", links: links || [] } } },
-    pages: [{ name: "Rückblick", type: "text", text: { content: content || "" } }]
+    name: t("SessionName", { no, title: title || t("Untitled") }), folder: f.id, ownership,
+    flags: { [MODULE_ID]: { session: { no, title: title || t("Untitled"), chronicler: chronicler || null, chapter: chapter || currentChapter()?.id || null, date: date || worldDate() || "", image: image || "", links: links || [] } } },
+    pages: [{ name: t("RecapPage"), type: "text", text: { content: content || "" } }]
   });
   await setSetting("lastSessionStart", Date.now());
   return entry;
@@ -109,7 +109,7 @@ export function sessionNotes(uuid, allNotes) {
 export async function updateSessionMeta(entry, { title, date, chapter, image, chronicler, links }) {
   const meta = { ...(entry.getFlag(MODULE_ID, "session") || {}) };
   const update = {};
-  if (title !== undefined) { meta.title = title || "Ohne Titel"; update.name = `Sitzung ${meta.no}: ${meta.title}`; }
+  if (title !== undefined) { meta.title = title || t("Untitled"); update.name = t("SessionName", { no: meta.no, title: meta.title }); }
   if (date !== undefined) meta.date = date;
   if (chapter !== undefined) meta.chapter = chapter || null;
   if (image !== undefined) meta.image = image;
@@ -133,7 +133,7 @@ export async function setSessionArchived(entry, archived) {
 /** People and places that players already know (Beobachter for at least one player): the only ones that can be linked to a session. */
 export function linkable() {
   const players = game.users.filter((u) => !u.isGM);
-  const LABEL = { npc: "Person", location: "Ort", region: "Region" };
+  const LABEL = { npc: t("Type.npc"), location: t("Type.location"), region: t("Type.region") };
   return game.journal
     .map((j) => ({ j, type: codex.codexType(j) }))
     .filter(({ j, type }) => LABEL[type] && players.some((u) => safe(() => j.testUserPermission(u, OWN().OBSERVER), false)))
