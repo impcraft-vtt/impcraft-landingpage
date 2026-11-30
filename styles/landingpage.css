@@ -225,9 +225,9 @@
 #impcraft-landingpage .pin-box { position: relative; }
 #impcraft-landingpage .pin-search { width: 260px; }
 #impcraft-landingpage .pin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border: 1px solid rgba(201,161,90,.6); background: rgba(150,112,58,.25); color: #fff; font-size: 14px; }
-#impcraft-landingpage .pin-pop { position: absolute; left: 0; top: calc(100% + 4px); z-index: 20; width: 420px; max-height: 360px; display: flex; flex-direction: column; background: #0D1729; border: 1px solid rgba(201,161,90,.55); box-shadow: 0 10px 24px rgba(0,0,0,.6); }
+#impcraft-landingpage .pin-pop { position: absolute; right: 0; left: auto; top: calc(100% + 4px); z-index: 20; width: min(420px, 70vw); max-height: 360px; display: flex; flex-direction: column; background: #0D1729; border: 1px solid rgba(201,161,90,.55); box-shadow: 0 10px 24px rgba(0,0,0,.6); }
 #impcraft-landingpage .pin-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid rgba(201,161,90,.25); }
-#impcraft-landingpage .pin-filters .chip { height: auto; min-height: 0; padding: 2px 8px; font-size: 12px; }
+#impcraft-landingpage .pin-filters .chip { height: auto; min-height: 0; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
 #impcraft-landingpage [hidden], .lp-editor-app [hidden], .lp-dlg-img [hidden] { display: none !important; }
 #impcraft-landingpage .pin-results { list-style: none; margin: 0; padding: 4px; overflow-y: auto; }
 #impcraft-landingpage .pin-results li { display: flex; align-items: center; gap: 10px; padding: 5px 6px; cursor: pointer; font-size: 14px; color: #E4DCCB; }
@@ -356,3 +356,26 @@
 #impcraft-landingpage .pl-hero-text { position: absolute; left: 22px; right: 22px; bottom: 16px; z-index: 1; }
 #impcraft-landingpage .pl-hero-text h1 { margin: 4px 0 0; font-size: 44px; font-weight: 500; color: #fff; line-height: 1.05; }
 #impcraft-landingpage .pl-rumor { padding: 10px 14px; margin-bottom: 10px; background: rgba(70,40,70,.35); border: 1px solid rgba(201,161,90,.3); font-style: italic; }
+
+/* ------------------------------------------------------------ factions (list + detail) */
+#impcraft-landingpage .ph img.ico { width: 58%; height: 58%; object-fit: contain; opacity: .8; }
+#impcraft-landingpage .fx-badge { position: absolute; right: 6px; top: 6px; z-index: 2; background: rgba(8,12,22,.88); }
+#impcraft-landingpage .fx-tier { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 10px; padding: 4px 12px; border: 1px solid rgba(201,161,90,.45); background: rgba(8,12,22,.55); font-size: 18px; font-weight: 500; }
+#impcraft-landingpage .fx-tier .cap { font-size: 11px; }
+#impcraft-landingpage .fx-crest { background: rgba(13,23,41,.85); }
+#impcraft-landingpage .fx-member { position: relative; }
+#impcraft-landingpage .fx-medal { position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; border: 0; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+
+/* ------------------------------------------------------------ own windows in the landingpage blue instead of Foundry's grey-brown */
+.application.lp-editor-app, .application.lp-linkpicker-app, .application.lp-gallery-app {
+  --lp-win: #0D1729; --lp-win-2: #0A1222; --lp-line: rgba(201,161,90,.45);
+  background: var(--lp-win); color: #EDE3CC; border: 1px solid var(--lp-line); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+}
+.application.lp-editor-app .window-header, .application.lp-linkpicker-app .window-header, .application.lp-gallery-app .window-header { background: var(--lp-win-2); border-bottom: 1px solid var(--lp-line); color: #F3E2B8; }
+.application.lp-editor-app .window-content, .application.lp-linkpicker-app .window-content, .application.lp-gallery-app .window-content { background: var(--lp-win); }
+.application.lp-editor-app :is(input, select), .application.lp-linkpicker-app :is(input, select), .application.lp-gallery-app :is(input, select) { background: rgba(8,12,22,.75); border: 1px solid var(--lp-line); color: #EDE3CC; }
+.application.lp-editor-app label, .application.lp-linkpicker-app label { color: #E2BE76; }
+.application.lp-editor-app prose-mirror { background: rgba(8,12,22,.85); border: 1px solid var(--lp-line); }
+.application.lp-editor-app prose-mirror menu, .application.lp-editor-app prose-mirror .editor-menu { background: var(--lp-win-2); border-bottom: 1px solid rgba(201,161,90,.25); }
+.application.lp-editor-app button, .application.lp-linkpicker-app button, .application.lp-gallery-app button { background: rgba(14,22,40,.9); border: 1px solid var(--lp-line); color: #F3E2B8; }
+.application.lp-editor-app button:hover, .application.lp-linkpicker-app button:hover, .application.lp-gallery-app button:hover { background: rgba(201,161,90,.22); }

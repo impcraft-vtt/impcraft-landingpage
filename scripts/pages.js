@@ -276,6 +276,25 @@ function questsWith(uuid) {
 }
 const label = (from, uuid) => safe(() => codex.linkLabels(from).get(uuid), "") || "";
 
+/** Known Codex NPCs belonging to a faction: tagged with it, linked from either side, or members of its dnd5e faction actor. */
+function factionNPCs(f, actorMemberIds = new Set()) {
+  const fd = codex.data(f);
+  const direct = new Set([...codex.uuids(fd.linkedNPCs), ...codex.uuids(fd.associates)]);
+  return codex.entries("npc").filter((n) => {
+    if (visibility(n) !== "known") return false;
+    const d = codex.data(n);
+    return direct.has(n.uuid) || codex.uuids(d.tags).includes(f.uuid) || codex.uuids(d.associates).includes(f.uuid) || actorMemberIds.has(codex.linkedActor(n)?.id);
+  });
+}
+/** Visible factions of an NPC, from every link style. */
+function factionsOf(n) {
+  const d = codex.data(n);
+  const out = new Map();
+  for (const f of codex.visibleDocs([...(d.tags || []), ...(d.associates || [])])) if (codex.codexType(f) === "tag") out.set(f.uuid, f);
+  for (const f of codex.entries("faction")) if (visibility(f) === "known" && factionNPCs(f).some((x) => x.uuid === n.uuid)) out.set(f.uuid, f);
+  return [...out.values()];
+}
+
 export async function people(state) {
   const st = state.people || {};
   const chars = party.characters();
@@ -285,7 +304,7 @@ export async function people(state) {
     const d = codex.data(j);
     const known = visibility(j) === "known";
     const place = codex.visibleDocs(d.linkedLocations || (d.linkedLocation ? [d.linkedLocation] : []))[0];
-    const faction = codex.visibleDocs(d.tags)[0];
+    const faction = known ? factionsOf(j)[0] : null;
     const myAtt = known && me ? codex.attitudeTowards(j, me) : null;
     return { j, id: j.id, name: j.name, known, img: known ? codex.image(j) : "", init: initial(j.name), place,
       sub: known ? [faction?.name, place?.name].filter(Boolean).join(" · ") : "gehört davon",
@@ -317,7 +336,7 @@ export async function people(state) {
     sel.quotes = await Promise.all(said.map(async (n) => ({ body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text),
       when: [n.worldDate, new Date(n.created).toLocaleDateString("de-DE")].filter(Boolean).join(" · ") })));
     sel.notes = await pinnedNotes(uuid);
-    sel.factions = codex.visibleDocs(d.tags).map((f) => ({ id: f.id, name: f.name, role: label(f, uuid) }));
+    sel.factions = factionsOf(j).map((f) => ({ id: f.id, name: f.name, role: label(f, uuid) || label(j, f.uuid) }));
     const placeDocs = new Map();
     for (const l of codex.visibleDocs([...(d.linkedLocations || []), ...(d.linkedLocation ? [d.linkedLocation] : [])])) placeDocs.set(l.uuid, l);
     for (const l of [...codex.entries("location"), ...codex.entries("region")])
@@ -390,37 +409,54 @@ export async function factions(state) {
     const scores = party.renownScores(actor);
     const vals = chars.map((a) => scores.get(a.uuid) ?? 0);
     const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : 0;
-    return { j, actor, id: j.id, name: j.name, img: codex.image(j) || actor?.img || "", avg, tier: renownTier(avg), vals, scores };
+    const kind = codex.data(j).sheetTypeLabelOverride || "Fraktion";
+    const img = codex.image(j) || (actor?.img && !/mystery-man/.test(actor.img) ? actor.img : "");
+    return { j, actor, id: j.id, name: j.name, img, icon: /\.svg($|\?)/i.test(img) || img.startsWith("icons/"), avg, tier: renownTier(avg), vals, kind };
   });
   const keep = (f) => filter === "all" || (filter === "pos" ? f.avg >= 1 : filter === "neg" ? f.avg <= -1 : f.avg > -1 && f.avg < 1);
-  const list = all.filter((f) => keep(f) && matches(f.name, st.search)).sort((a, b) => b.avg - a.avg)
-    .map((f) => ({ id: f.id, name: f.name, img: f.img, tier: f.tier, kind: codex.data(f.j).sheetTypeLabelOverride || "Fraktion", selected: f.id === st.sel }));
-  const row = all.find((f) => f.id === (st.sel ?? list[0]?.id));
-  let sel = null;
-  if (row) {
-    const members = await party.factionMembers(row.actor);
-    const memberIds = new Set(members.map((m) => m.id));
-    const fd = codex.data(row.j);
-    const direct = new Set([...codex.uuids(fd.linkedNPCs), ...codex.uuids(fd.associates)]);
-    const labels = codex.linkLabels(row.j);
-    const npcMembers = codex.entries("npc").filter((n) => visibility(n) === "known" && (direct.has(n.uuid) || codex.uuids(codex.data(n).tags).includes(row.j.uuid) || memberIds.has(codex.linkedActor(n)?.id)));
-    const html = codex.description(row.j);
-    const lo = Math.min(...(row.vals.length ? row.vals : [0])), hi = Math.max(...(row.vals.length ? row.vals : [0]));
-    const pcMembers = chars.filter((a) => memberIds.has(a.id)).map((a) => a.name.split(" ")[0]);
-    sel = { id: row.id, name: row.name, img: row.img, tier: row.tier, kind: codex.data(row.j).sheetTypeLabelOverride || "Fraktion",
-      desc: plain(html), html: await enrich(html), long: plain(html).length > 600,
-      spread: `Spanne ${signed(lo)} bis ${signed(hi)}` + (pcMembers.length ? ` · ${pcMembers.join(", ")} ${pcMembers.length > 1 ? "sind" : "ist"} Mitglied` : ""),
-      reps: chars.map((a, i) => { const v = row.vals[i]; const w = Math.min(Math.abs(v), 5) * 10;
-        return { name: a.name.split(" ")[0], me: a.id === me?.id, member: memberIds.has(a.id), label: signed(v), cls: v >= 1 ? "pos" : v <= -1 ? "neg" : "neu", style: `width:${w}%;${v >= 0 ? "left:50%" : "right:50%"}` }; }),
-      members: [
-        ...npcMembers.map((n) => ({ id: n.id, name: n.name, img: codex.image(n), init: initial(n.name), label: labels.get(n.uuid) || "" })),
-        // Members of the dnd5e faction actor without a Codex entry (shown if the viewer may see the actor, like Codex does).
-        ...members.filter((a) => a.type !== "character" && !npcMembers.some((n) => codex.linkedActor(n)?.id === a.id) && visibility(a) !== "none")
-          .map((a) => ({ id: null, actorOnly: true, name: a.name, img: a.img && !/mystery-man/.test(a.img) ? a.img : "", init: initial(a.name), label: labels.get(a.uuid) || "" }))
-      ] };
-  }
+  const list = all.filter((f) => keep(f) && matches(f.name, st.search)).sort((a, b) => b.avg - a.avg || a.name.localeCompare(b.name))
+    .map((f) => ({ id: f.id, name: f.name, img: f.img, icon: f.icon, tier: f.tier, kind: f.kind, members: factionNPCs(f.j).length }));
   const chips = [["all", "Alle"], ["pos", "Wohlgesonnen"], ["neu", "Neutral"], ["neg", "Feindlich"]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
-  return { list, sel, chips, reading: st.mode === "read" && !!sel, search: st.search || "", shield: UI("shield.svg") };
+  const base = { list, chips, search: st.search || "", shield: UI("shield.svg"), count: `${list.length} von ${all.length}` };
+
+  const row = st.mode === "read" ? all.find((f) => f.id === st.sel) : null;
+  if (!row) return { ...base, reading: false };
+  const j = row.j, uuid = j.uuid, fd = codex.data(j);
+  const actorMembers = await party.factionMembers(row.actor);
+  const memberIds = new Set(actorMembers.map((m) => m.id));
+  const labels = codex.linkLabels(j);
+  const npcMembers = factionNPCs(j, memberIds);
+  const lo = Math.min(...(row.vals.length ? row.vals : [0])), hi = Math.max(...(row.vals.length ? row.vals : [0]));
+  const pcMembers = chars.filter((a) => memberIds.has(a.id)).map((a) => a.name.split(" ")[0]);
+  const sel = { id: row.id, name: row.name, img: row.img, icon: row.icon, kind: row.kind, tier: row.tier,
+    html: await enrich(codex.description(j)),
+    spread: row.vals.length > 1 ? `Spanne ${signed(lo)} bis ${signed(hi)}` : "",
+    pcMembers: pcMembers.length ? `${pcMembers.join(", ")} ${pcMembers.length > 1 ? "sind" : "ist"} Mitglied` : "",
+    reps: chars.map((a, i) => { const v = row.vals[i]; const w = Math.min(Math.abs(v), 5) * 10;
+      return { name: a.name.split(" ")[0], me: a.id === me?.id, member: memberIds.has(a.id), label: signed(v), cls: v >= 1 ? "pos" : v <= -1 ? "neg" : "neu", style: `width:${w}%;${v >= 0 ? "left:50%" : "right:50%"}` }; }) };
+  sel.members = [
+    ...npcMembers.map((n) => ({ id: n.id, name: n.name, img: codex.image(n), init: initial(n.name), role: labels.get(n.uuid) || label(n, uuid),
+      att: me ? (() => { const v = codex.attitudeTowards(n, me); return v === null ? null : attitude(v); })() : null })),
+    // Members of the dnd5e faction actor without a Codex entry (shown if the viewer may see the actor, like Codex does).
+    ...actorMembers.filter((a) => a.type !== "character" && !npcMembers.some((n) => codex.linkedActor(n)?.id === a.id) && visibility(a) !== "none")
+      .map((a) => ({ id: null, actorOnly: true, name: a.name, img: a.img && !/mystery-man/.test(a.img) ? a.img : "", init: initial(a.name), role: labels.get(a.uuid) || "" }))
+  ];
+  // Places of the faction: linked from either side or tagged with it.
+  const placeDocs = new Map();
+  for (const l of codex.visibleDocs([...(fd.linkedLocations || []), ...(fd.associates || [])])) if (["location", "region"].includes(codex.codexType(l))) placeDocs.set(l.uuid, l);
+  for (const l of [...codex.entries("location"), ...codex.entries("region")]) {
+    const ld = codex.data(l);
+    if (visibility(l) === "known" && [...codex.uuids(ld.tags), ...codex.uuids(ld.linkedNPCs), ...codex.uuids(ld.associates)].includes(uuid)) placeDocs.set(l.uuid, l);
+  }
+  sel.places = [...placeDocs.values()].map((l) => ({ id: l.id, name: l.name, img: codex.image(l), init: initial(l.name), role: label(j, l.uuid) || label(l, uuid) }));
+  sel.allies = codex.visibleDocs([...(fd.associates || []), ...(fd.linkedNPCs || [])]).filter((x) => x.uuid !== uuid && codex.codexType(x) === "tag")
+    .map((x) => ({ id: x.id, name: x.name, role: label(j, x.uuid) }));
+  sel.notes = await pinnedNotes(uuid);
+  sel.rumors = await Promise.all(live().filter((n) => n.pin?.uuid === uuid && n.as && n.as.type !== "npc")
+    .map(async (n) => ({ tag: notes.VOICES[n.as.type] || "Gerücht", body: n.html ? await enrich(sanitizeHTML(n.text)) : escapeHTML(n.text) })));
+  sel.quests = questsWith(uuid);
+  sel.sessions = sessionsWith(uuid);
+  return { ...base, reading: true, sel };
 }
 
 /* ---------------------------------------------------------------- notes */

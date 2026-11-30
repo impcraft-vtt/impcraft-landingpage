@@ -38,7 +38,7 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Open (or bring to front) on a page. */
   show(page, id) {
     if (page) this.state.page = page;
-    if (page && id) this.state[page] = { ...(this.state[page] || {}), sel: id, mode: ["lore", "people", "places"].includes(page) ? "read" : "list" };
+    if (page && id) this.state[page] = { ...(this.state[page] || {}), sel: id, mode: ["lore", "people", "places", "factions"].includes(page) ? "read" : "list" };
     return this.render({ force: true });
   }
 
@@ -110,8 +110,13 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
     // Shrink the campaign title until its longest word fits the sidebar (no hyphenation dictionary in Foundry's browser).
     const title = this.element.querySelector(".lp-campaign");
     if (title) {
-      let size = 32; title.style.fontSize = `${size}px`;
-      while (title.scrollWidth > title.clientWidth + 1 && size > 18) title.style.fontSize = `${--size}px`;
+      // Measure again once the web font is in: the fallback font is narrower and would leave the title too large.
+      const fitTitle = () => {
+        let size = 32; title.style.fontSize = `${size}px`;
+        while (title.scrollWidth > title.clientWidth - 6 && size > 18) title.style.fontSize = `${--size}px`;
+      };
+      fitTitle();
+      document.fonts?.ready?.then(() => { if (title.isConnected) fitTitle(); });
     }
     // Fit the Gruppe stage to the chosen picture (no cropping), within sensible bounds.
     const stageImg = this.element.querySelector(".stage > img:not(.fallback)");

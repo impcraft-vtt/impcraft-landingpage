@@ -58,7 +58,7 @@ Hooks.once("init", async () => {
   const T = (f) => `${PATH}/templates/${f}`;
   await foundry.applications.handlebars.loadTemplates({
     questDetail: T("partials/quest-detail.hbs"), personDetail: T("partials/person-detail.hbs"),
-    placeDetail: T("partials/place-detail.hbs"), factionDetail: T("partials/faction-detail.hbs")
+    placeDetail: T("partials/place-detail.hbs")
   });
   await foundry.applications.handlebars.loadTemplates(
     ["overview", "group", "chronicle", "quests", "people", "places", "factions", "notes", "lore", "admin"].map((p) => T(`pages/${p}.hbs`))

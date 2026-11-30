@@ -1,7 +1,7 @@
 {{#if reading}}
 <div class="chron-read">
   <main class="chron-read-main">
-    <button type="button" class="textbtn" data-action="back" style="font-size:16px">← Zur Übersicht</button>
+    <button type="button" class="textbtn" data-action="back" style="font-size:16px">← Zurück zur Chronik</button>
     <article style="margin-top:14px">
       {{#if sel.image}}<div class="chron-hero"><img src="{{sel.image}}" alt=""></div>{{/if}}
       <div class="cap ts" style="margin-top:18px">{{#if sel.chapterLabel}}{{sel.chapterLabel}} · {{/if}}Sitzung {{sel.no}}</div>
@@ -20,7 +20,7 @@
         <dt>Chronist</dt><dd>{{sel.chronicler}}</dd>
       </dl>
       {{#if sel.draft}}<p class="tag" style="display:inline-block;margin-top:8px;color:var(--lp-gold);font-style:italic;text-transform:none;letter-spacing:0">Entwurf · nur SL</p>{{/if}}
-      {{#if sel.canEdit}}<div style="margin-top:10px"><button type="button" class="textbtn" data-action="editSession" data-id="{{sel.id}}" style="font-size:14px">bearbeiten</button></div>{{/if}}
+      {{#if sel.canEdit}}<div style="margin-top:10px;display:flex;gap:14px">{{#if sel.draft}}{{#if isGM}}<button type="button" class="textbtn" data-action="releaseSession" data-id="{{sel.id}}" style="font-size:14px">freigeben</button>{{/if}}{{/if}}<button type="button" class="textbtn" data-action="editSession" data-id="{{sel.id}}" style="font-size:14px">bearbeiten</button></div>{{else}}{{#if sel.draft}}{{#if isGM}}<div style="margin-top:10px"><button type="button" class="textbtn" data-action="releaseSession" data-id="{{sel.id}}" style="font-size:14px">freigeben</button></div>{{/if}}{{/if}}{{/if}}
     </section>
     {{#if sel.hasLinks}}<section class="frame">
       <h3 class="cap" style="margin-bottom:10px">In dieser Sitzung</h3>
