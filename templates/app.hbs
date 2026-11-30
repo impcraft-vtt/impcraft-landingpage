@@ -1,0 +1,38 @@
+<div class="lp-root {{page}}" lang="de" style="background-image:url('{{mood}}')">
+  <div class="lp-shade"></div>
+  <div class="lp-topbar">
+    {{#if isGM}}<select class="lp-preview {{#if previewing}}on{{/if}}" data-preview title="Ansicht prüfen: so sieht ein Spieler die Seiten">
+      <option value="">Ansicht: Spielleiter</option>
+      {{#each players}}<option value="{{id}}" {{#if selected}}selected{{/if}}>Ansicht: {{name}}</option>{{/each}}
+    </select>{{/if}}
+    {{#if isGM}}<button type="button" data-action="openForAll" title="Diese Seite bei allen Spielern öffnen">Für alle öffnen</button>{{/if}}
+    <button type="button" data-action="close" title="Zurück zum Spiel (Esc)">Zum Spiel ✕</button>
+  </div>
+  <div class="lp-layout">
+    <aside class="lp-side">
+      <a class="lp-campaign ts {{#if uppercase}}upper{{/if}}" data-action="nav" data-page="overview">{{title}}</a>
+      <div class="lp-divider" aria-hidden="true"></div>
+      <nav class="lp-nav" aria-label="Bereiche">
+        {{#each nav}}
+        <div role="button" tabindex="0" class="navb {{#if active}}on{{/if}}" data-action="nav" data-page="{{key}}">
+          <span class="ra" aria-hidden="true" style="font-size:19px;width:22px;text-align:center">{{icon}}</span>
+          <span class="ts">{{label}}</span>
+          {{#if badge}}<span class="badge">{{badge}}</span>{{/if}}
+        </div>
+        {{/each}}
+      </nav>
+    </aside>
+    <section class="lp-content lp-scroll">
+      {{#if is.overview}}{{> "modules/impcraft-landingpage/templates/pages/overview.hbs" p}}{{/if}}
+      {{#if is.group}}{{> "modules/impcraft-landingpage/templates/pages/group.hbs" p}}{{/if}}
+      {{#if is.chronicle}}{{> "modules/impcraft-landingpage/templates/pages/chronicle.hbs" p isGM=isGM}}{{/if}}
+      {{#if is.quests}}{{> "modules/impcraft-landingpage/templates/pages/quests.hbs" p}}{{/if}}
+      {{#if is.people}}{{> "modules/impcraft-landingpage/templates/pages/people.hbs" p}}{{/if}}
+      {{#if is.places}}{{> "modules/impcraft-landingpage/templates/pages/places.hbs" p}}{{/if}}
+      {{#if is.factions}}{{> "modules/impcraft-landingpage/templates/pages/factions.hbs" p}}{{/if}}
+      {{#if is.notes}}{{> "modules/impcraft-landingpage/templates/pages/notes.hbs" p}}{{/if}}
+      {{#if is.lore}}{{> "modules/impcraft-landingpage/templates/pages/lore.hbs" p isGM=isGM}}{{/if}}
+      {{#if is.admin}}{{> "modules/impcraft-landingpage/templates/pages/admin.hbs" p}}{{/if}}
+    </section>
+  </div>
+</div>

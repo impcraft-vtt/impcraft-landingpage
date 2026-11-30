@@ -1,0 +1,39 @@
+{{#if reading}}
+<div class="row">
+  <main class="grow" style="display:flex;flex-direction:column;align-items:flex-start">
+    <button type="button" class="textbtn" data-action="back" style="font-size:16px">← Zurück zu Quests</button>
+    <article style="width:100%;max-width:720px;margin-top:14px">
+      <div class="cap ts">Quests · {{sel.statusLabel}}</div>
+      <h1 class="ts" style="margin-top:6px;font-size:42px;font-weight:500;color:#fff;line-height:1.1">{{sel.name}}</h1>
+      <div class="lp-divider" aria-hidden="true"></div>
+      <div class="prose ts">{{{sel.html}}}</div>
+    </article>
+  </main>
+  <aside class="side" style="margin-top:40px">{{> questDetail sel=sel full=false}}</aside>
+</div>
+{{else}}
+<div class="row">
+  <main class="grow col">
+    <div class="head"><h1 class="lp-h1 ts">Quests</h1><input type="text" data-search="quests" value="{{search}}" placeholder="Suche …" style="width:240px"></div>
+    <div role="tablist" style="display:flex;gap:10px;flex-wrap:wrap">
+      {{#each tabs}}<div role="tab" tabindex="0" class="navb small {{#if active}}on{{/if}}" data-action="lpTab" data-tab="{{key}}">{{label}}<span class="badge" style="margin-left:8px">{{n}}</span></div>{{/each}}
+    </div>
+    <div class="col" style="gap:10px">
+      {{#each list}}
+      <div role="button" tabindex="0" class="listrow {{#if selected}}sel{{/if}}" data-action="select" data-id="{{id}}" style="padding:10px 12px 10px 10px">
+        <span class="ph wide" style="width:120px;flex-shrink:0;border:1px solid rgba(201,161,90,.45)">{{#if image}}<img src="{{image}}" alt="">{{/if}}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="display:flex;gap:8px;flex-wrap:wrap">{{#if pinned}}<span class="tag fill">Vom SL hervorgehoben</span>{{/if}}<span class="tag urg-{{urgency}}">{{urgLabel}}</span></span>
+          <span class="t" style="font-size:21px">{{name}}</span>
+          {{#if giverName}}<span class="muted" style="display:flex;align-items:center;gap:8px;font-size:14px">{{#if giverImg}}<span class="ph" style="width:22px;height:22px;border:1px solid rgba(201,161,90,.5)"><img src="{{giverImg}}" alt=""></span>{{/if}}{{giverName}}</span>{{/if}}
+          <span style="display:flex;align-items:center;gap:3px">{{#each pips}}<img class="pip" style="width:15px;height:15px" src="{{src}}" alt="">{{/each}}<span class="dim" style="font-size:13px;margin-left:6px">{{progress}}</span></span>
+          {{#if locked}}<span class="neg" style="font-size:13px;font-style:italic">Gesperrt · erfordert „{{lockBy}}“</span>{{/if}}
+        </span>
+      </div>
+      {{/each}}
+    </div>
+    {{#if empty}}<p class="lp-empty ts">Keine Quests in dieser Kategorie.</p>{{/if}}
+  </main>
+  {{#if sel}}<aside class="side">{{> questDetail sel=sel full=true}}</aside>{{/if}}
+</div>
+{{/if}}

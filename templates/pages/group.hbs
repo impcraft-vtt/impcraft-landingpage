@@ -1,0 +1,100 @@
+<div class="row">
+  <div class="col" style="flex:0 0 290px;gap:14px">
+    <h1 class="lp-h1 ts" style="margin-bottom:4px">Gruppe</h1>
+    <div class="col" style="gap:8px" role="tablist" aria-orientation="vertical">
+      {{#each party}}
+      <div role="tab" tabindex="0" class="listrow {{#if selected}}sel{{/if}}" data-action="select" data-id="{{id}}" style="gap:10px;padding:8px 10px 8px 8px">
+        <span class="ph thumb" style="width:44px;height:44px;font-size:18px">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>
+        <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:500;color:#fff;line-height:1.15">{{name}}</span><span class="muted" style="display:block;font-size:12px">{{sub}}</span><span class="mini"><span class="{{#if low}}low{{/if}}" style="width:{{hpPct}}%"></span></span></span>
+      </div>
+      {{else}}<p class="lp-empty">Keine Charaktere gefunden. Gruppen-Actor in der Verwaltung wählen.</p>{{/each}}
+    </div>
+    {{#if coins}}
+    <section class="frame">
+      <h3 class="cap" style="margin-bottom:8px">Gruppenkasse</h3>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:center">
+        {{#each coins}}<div class="stat" style="padding:5px 0"><div class="v" style="font-size:18px">{{v}}</div><div class="k">{{k}}</div></div>{{/each}}
+      </div>
+    </section>
+    {{/if}}
+    {{#if glance.length}}
+    <section class="frame">
+      <h3 class="cap" style="margin-bottom:8px">Auf einen Blick</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;background:none;border:0;margin:0">
+        <thead style="background:none;text-shadow:none;color:var(--lp-dim)"><tr><th></th><th title="Passive Wahrnehmung">Wahr.</th><th title="Passive Einsicht">Eins.</th><th title="Passive Untersuchung">Unt.</th></tr></thead>
+        <tbody>{{#each glance}}<tr style="border-top:1px solid rgba(201,161,90,.22);background:none"><td style="color:#fff">{{n}}</td><td style="text-align:center">{{p}}</td><td style="text-align:center">{{i}}</td><td style="text-align:center">{{u}}</td></tr>{{/each}}</tbody>
+      </table>
+    </section>
+    {{/if}}
+  </div>
+
+  {{#if me}}
+  <main class="grow group-grid" style="margin-top:58px">
+    <div class="col group-left">
+      <div class="stage">
+        {{#if me.portraitFallback}}<div class="stage-bg" style="background-image:url('{{me.portrait}}')"></div>{{/if}}
+        {{#if me.portrait}}<img src="{{me.portrait}}" alt="" {{#if me.portraitFallback}}class="fallback"{{/if}}>{{/if}}
+        <div class="caption">
+          <div class="cap">{{me.species}} · {{me.classes}}</div>
+          <div style="font-size:34px;font-weight:500;color:#fff;line-height:1.1">{{me.name}}</div>
+          {{#if me.activeTitle}}<div style="font-size:19px;font-style:italic;color:var(--lp-gold);margin-top:2px">{{me.activeTitle}}</div>{{/if}}
+          <div style="font-size:13px;color:#C9C1AE;margin-top:4px">{{me.background}} · gespielt von {{me.player}}</div>
+          {{#if me.canEdit}}<button type="button" class="textbtn" data-action="setPortrait" data-actor="{{me.id}}" style="margin-top:6px;font-size:13px">Landingpage-Bild wählen …</button>{{/if}}
+        </div>
+      </div>
+
+    </div>
+    <div class="col group-right">
+      <section class="frame">
+        {{#if me.vitals}}
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600">Trefferpunkte <span class="muted" style="font-weight:400">{{me.temp}}</span></div>
+            <div class="hpb" style="margin-top:4px"><div class="fill" style="width:{{me.hpPct}}%"></div><div class="val">{{me.hp}}</div></div>
+          </div>
+          {{#if me.full}}<div class="rk"><span style="font-size:11px;line-height:1">RK</span><span style="font-size:20px;font-weight:700;color:#fff;line-height:1.1">{{me.ac}}</span></div>{{/if}}
+        </div>
+        {{/if}}
+        {{#if me.full}}
+        <div class="grid3" style="gap:8px;margin-top:14px">{{#each me.stats}}<div class="stat"><div class="k">{{k}}</div><div class="v">{{v}}</div></div>{{/each}}</div>
+        {{/if}}
+        {{#if me.vitals}}
+        <h3 class="cap" style="margin:16px 0 6px">Zustand</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">{{#each me.conds}}<span class="cond {{cls}}">{{t}}</span>{{/each}}</div>
+        {{/if}}
+        {{#if me.full}}
+        <h3 class="cap" style="margin:16px 0 6px">Todesrettungswürfe</h3>
+        <div style="display:flex;gap:18px;font-size:14px;color:#C9C1AE"><span>Erfolge <span class="pos" style="letter-spacing:4px">{{me.ds.s}}</span></span><span>Fehlschläge <span class="neg" style="letter-spacing:4px">{{me.ds.f}}</span></span></div>
+        <h3 class="cap" style="margin:16px 0 6px">Sprachen &amp; Übungen</h3>
+        <p style="font-size:15px;line-height:1.55;color:#E4DCCB"><strong style="color:#fff">Sprachen:</strong> {{me.languages}}<br><strong style="color:#fff">Werkzeuge:</strong> {{me.tools}}</p>
+        {{/if}}
+        {{#unless me.vitals}}<p class="dim" style="font-style:italic">Die Werte dieses Charakters sind nicht freigegeben.</p>{{/unless}}
+      </section>
+      <section class="frame">
+        <h3 class="cap" style="margin-bottom:10px">Titel &amp; Beinamen</h3>
+        {{#each me.titles}}
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(201,161,90,.2)">
+          <span class="ph thumb ra" style="width:40px;height:40px;font-size:20px">{{icon}}</span>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="font-size:19px;font-style:italic;color:#fff">{{name}}</span><span class="tag" style="border:0;color:var(--lp-gold)">{{kindLabel}}</span>
+              {{#if active}}<span class="tag fill">wird angezeigt</span>{{else}}{{#if ../me.canEdit}}<button type="button" class="textbtn" data-action="setTitle" data-actor="{{../me.id}}" data-id="{{id}}" style="font-size:13px">anzeigen</button>{{/if}}{{/if}}</div>
+            {{#if source}}<div class="dim" style="font-size:13px">{{source}}{{#if session}} · {{session}}{{/if}}</div>{{/if}}
+            {{#if why}}<div style="font-size:14px;color:#D9D2C2;margin-top:2px">{{why}}</div>{{/if}}
+          </div>
+        </div>
+        {{else}}<p class="dim" style="font-style:italic">Noch hat sich niemand einen Namen gemacht …</p>{{/each}}
+      </section>
+      <section class="frame">
+        <h3 class="cap" style="margin-bottom:10px">Wie man {{me.first}} sieht</h3>
+        <div class="col" style="gap:8px">
+          {{#each me.rel}}<a data-action="goto" data-page="people" data-id="{{id}}" style="display:flex;align-items:center;gap:10px;color:#fff;font-size:15px"><span class="ph thumb" style="width:36px;height:36px">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span><span style="flex:1">{{name}}</span><img src="{{att.img}}" alt="{{att.label}}" title="{{att.label}}" style="width:28px;height:28px;border:0"></a>
+          {{else}}<p class="dim" style="font-style:italic;font-size:14px">Keine bekannten Beziehungen.</p>{{/each}}
+        </div>
+        <h3 class="cap" style="margin:14px 0 8px">Persönlicher Ruf</h3>
+        {{#each me.rep}}<div style="display:flex;justify-content:space-between;font-size:15px"><span>{{name}}</span><span class="{{tier.cls}}">{{tier.label}}</span></div>
+        {{else}}<p class="dim" style="font-style:italic;font-size:14px">Noch kein persönlicher Ruf.</p>{{/each}}
+      </section>
+    </div>
+  </main>
+  {{/if}}
+</div>

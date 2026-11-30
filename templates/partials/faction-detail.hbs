@@ -1,0 +1,26 @@
+<section class="frame">
+  <div style="display:flex;gap:14px;align-items:center">
+    <span class="ph" style="width:96px;height:96px;flex-shrink:0;border:1px solid rgba(201,161,90,.55)">{{#if sel.img}}<img src="{{sel.img}}" alt="">{{else}}<img src="{{shield}}" alt="" style="width:46%;height:auto;opacity:.55;object-fit:contain">{{/if}}</span>
+    <div style="min-width:0"><h2 style="font-size:28px;font-weight:500;color:#fff;line-height:1.15">{{sel.name}}</h2><div class="muted" style="font-size:14px;margin-top:2px">{{sel.kind}}</div></div>
+  </div>
+  {{#if full}}{{#if sel.desc}}<p class="clamp5" style="margin-top:12px;font-size:15px;line-height:1.5;color:#E4DCCB">{{sel.desc}}</p>
+  {{#if sel.long}}<button type="button" class="textbtn" data-action="read" style="margin-top:8px;font-size:15px">Vollständig lesen →</button>{{/if}}{{/if}}{{/if}}
+  <div style="margin-top:16px;padding:12px 14px;border:1px solid rgba(201,161,90,.55);background:rgba(8,12,22,.5)">
+    <div class="cap">Gesamtruf der Gruppe</div>
+    <div class="{{sel.tier.cls}}" style="font-size:28px;font-weight:500;margin-top:2px">{{sel.tier.label}}</div>
+    <div style="font-size:13px;color:#C9C1AE;margin-top:2px">{{sel.spread}}</div>
+  </div>
+  <h3 class="cap" style="margin:14px 0 8px">Einzelruf</h3>
+  <div class="col" style="gap:6px">
+    {{#each sel.reps}}
+    <div style="display:flex;align-items:center;gap:10px;padding:5px 8px;border:1px solid {{#if me}}var(--lp-gold);background:rgba(201,161,90,.18){{else}}rgba(201,161,90,.25);background:rgba(8,12,22,.4){{/if}}">
+      <span style="width:96px;flex-shrink:0;font-size:15px;color:#fff;line-height:1.1">{{name}}{{#if me}} (du){{/if}}{{#if member}}<span style="display:block;font-size:11px;color:var(--lp-gold)">Mitglied</span>{{/if}}</span>
+      <span class="repbar"><span class="{{cls}}" style="{{style}}"></span></span>
+      <span class="{{cls}}" style="width:34px;text-align:right;font-weight:700;font-size:14px">{{label}}</span>
+    </div>
+    {{/each}}
+  </div>
+  <h3 class="cap" style="margin:16px 0 8px">Bekannte Mitglieder</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">{{#each sel.members}}<a class="pchip" {{#unless actorOnly}}data-action="goto" data-page="people" data-id="{{id}}"{{/unless}}><span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>{{name}}{{#if label}}<em class="dim" style="font-size:13px;margin-left:6px">{{label}}</em>{{/if}}</a>
+  {{else}}<p class="dim" style="font-style:italic;font-size:14px">Noch keine Mitglieder bekannt.</p>{{/each}}</div>
+</section>

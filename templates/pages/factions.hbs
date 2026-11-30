@@ -1,0 +1,35 @@
+{{#if reading}}
+<div class="row">
+  <main class="grow" style="display:flex;flex-direction:column;align-items:flex-start">
+    <button type="button" class="textbtn" data-action="back" style="font-size:16px">← Zurück zu Fraktionen</button>
+    <article style="width:100%;max-width:720px;margin-top:14px">
+      <div class="cap ts">Fraktionen · {{sel.kind}}</div>
+      <h1 class="ts" style="margin-top:6px;font-size:42px;font-weight:500;color:#fff;line-height:1.1">{{sel.name}}</h1>
+      <div class="lp-divider" aria-hidden="true"></div>
+      <div class="prose ts">{{{sel.html}}}</div>
+    </article>
+  </main>
+  <aside class="side" style="margin-top:40px">{{> factionDetail sel=sel full=false shield=shield}}</aside>
+</div>
+{{else}}
+<div class="row">
+  <main class="grow col">
+    <h1 class="lp-h1 ts">Fraktionen</h1>
+    <div class="frame" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+      <div style="flex:2 1 220px;min-width:0"><label class="muted" style="display:block;font-size:13px;margin-bottom:4px">Suche</label><input type="text" data-search="factions" value="{{search}}" placeholder="Name …"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">{{#each chips}}<button type="button" class="chip {{#if active}}on{{/if}}" data-action="filter" data-value="{{key}}">{{label}}</button>{{/each}}</div>
+    </div>
+    <div class="grid4">
+      {{#each list}}
+      <div role="button" tabindex="0" class="card {{#if selected}}sel{{/if}}" data-action="select" data-id="{{id}}" style="position:relative">
+        <span class="ph sq" style="border-bottom:1px solid rgba(201,161,90,.55)">{{#if img}}<img src="{{img}}" alt="">{{else}}<img src="{{../shield}}" alt="" style="width:38%;height:auto;opacity:.55;object-fit:contain">{{/if}}</span>
+        <span class="tag {{tier.cls}}" style="position:absolute;right:6px;top:6px;background:rgba(8,12,22,.85)">{{tier.label}}</span>
+        <span class="body"><span class="name">{{name}}</span><span class="muted" style="display:block;font-size:13px">{{kind}}</span></span>
+      </div>
+      {{else}}<p class="lp-empty ts">Noch keine Fraktionen bekannt.</p>{{/each}}
+    </div>
+    <p class="ts dim" style="font-size:13px">Oben rechts = Gesamtruf der Gruppe (Durchschnitt der aktiven Charaktere im dnd5e-Ruf-Register)</p>
+  </main>
+  {{#if sel}}<aside class="side" data-align=".frame">{{> factionDetail sel=sel full=true shield=shield}}</aside>{{/if}}
+</div>
+{{/if}}

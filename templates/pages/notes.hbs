@@ -1,0 +1,76 @@
+<div class="row">
+  <main class="grow col">
+    <div class="head"><h1 class="lp-h1 ts">Notizen</h1><input type="text" data-search="notes" value="{{search}}" placeholder="Suche in Notizen …" style="width:240px"></div>
+    <div role="tablist" style="display:flex;gap:10px;flex-wrap:wrap">
+      {{#each tabs}}<div role="tab" tabindex="0" class="navb small {{#if active}}on{{/if}}" data-action="lpTab" data-tab="{{key}}">{{label}}<span class="badge" style="margin-left:8px">{{n}}</span></div>{{/each}}
+    </div>
+    {{#if showForm}}{{#if composing}}<section class="frame themed theme-dark" data-note-form {{#if voiceTab}}data-voice{{/if}} data-kind="{{#if isGroup}}groupNotes{{else}}privateNotes{{/if}}">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><label class="cap">{{#if voiceTab}}{{#if isStatements}}Neue Aussage eines NSC{{else}}Neues Gerücht / neuer Aushang{{/if}}{{else}}{{#if isGroup}}Neue Gruppennotiz{{else}}Neue Spielernotiz{{/if}}{{/if}}</label><button type="button" class="textbtn" style="font-size:13px" data-action="composeClose">Schließen</button></div>
+      <prose-mirror name="text" class="lp-editor" value="{{draft}}"></prose-mirror>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+        {{#if voices.length}}<span class="muted" style="font-size:14px">{{#if isStatements}}Wer{{else}}Art{{/if}}</span>
+        <select name="as" style="width:auto;min-width:180px">{{#each voices}}<option value="{{value}}">{{label}}</option>{{/each}}</select>
+        <span style="width:12px"></span>{{/if}}
+        <div class="pinpick" data-pinpick>
+          <input type="hidden" name="pin" value="">
+          <span class="muted" style="font-size:14px">Anheften an</span>
+          <span class="pin-chip" hidden><span class="pin-chip-label"></span><button type="button" class="textbtn" data-pin-clear title="Anheftung entfernen">✕</button></span>
+          <span class="pin-box">
+            <input type="text" class="pin-search" placeholder="suchen …" autocomplete="off">
+            <div class="pin-pop" hidden>
+              <div class="pin-filters">{{#each pinFilters}}<button type="button" class="chip {{#if @first}}on{{/if}}" data-pin-filter="{{key}}">{{label}}</button>{{/each}}</div>
+              <ul class="pin-results">{{#each options}}<li data-value="{{value}}" data-group="{{group}}" data-label="{{label}}"><span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span><span class="pin-name">{{label}}</span><span class="pin-type">{{typeLabel}}</span></li>{{/each}}</ul>
+              <p class="pin-none dim" hidden>Nichts gefunden.</p>
+            </div>
+          </span>
+        </div>
+        <span style="flex:1"></span>
+        <span class="dim" style="font-size:13px;font-style:italic">{{#if worldDate}}{{worldDate}} · {{/if}}{{#if isGroup}}Sichtbar für die ganze Gruppe{{else}}Nur für dich sichtbar{{/if}}</span>
+        <div role="button" tabindex="0" class="navb small" data-action="addNote">Speichern</div>
+      </div>
+    </section>
+    {{else}}<div role="button" tabindex="0" class="frame note-compose" data-action="composeOpen">
+      <span class="dim" style="font-style:italic">{{#if voiceTab}}{{#if isStatements}}Neue Aussage eines NSC festhalten …{{else}}Neues Gerücht oder neuen Aushang eintragen …{{/if}}{{else}}{{#if isGroup}}Neue Gruppennotiz schreiben …{{else}}Neue Spielernotiz schreiben …{{/if}}{{/if}}</span>
+    </div>{{/if}}{{/if}}
+    <div class="col" style="gap:10px">
+      {{#each list}}
+      <article class="listrow {{voice.cls}}" style="cursor:default;padding:12px 14px;align-items:flex-start">
+        <span class="ph {{#if face.icon}}ra{{/if}}" style="width:56px;height:56px;flex-shrink:0;border:1px solid rgba(201,161,90,.5);font-size:22px">{{#if face.img}}<img src="{{face.img}}" alt="">{{else if face.icon}}{{face.icon}}{{else}}{{face.init}}{{/if}}</span>
+        <div style="flex:1;min-width:0">
+          {{#if voice}}<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">{{#if voice.tag}}<span class="tag">{{voice.tag}}</span>{{else}}<span style="font-size:15px;font-weight:600;color:#fff">{{voice.label}}</span>{{/if}}</div>{{/if}}
+          <div class="note-clip {{#if open}}open{{/if}}" data-note-clip="{{id}}"><div class="prose note-body {{#if voice}}is-voice{{/if}}">{{{body}}}</div></div>
+          <button type="button" class="textbtn note-more" data-action="noteToggle" data-id="{{id}}" hidden>{{#if open}}Weniger{{else}}Weiterlesen{{/if}}</button>
+          <div class="dim" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px">
+            {{#if worldDate}}<span style="color:var(--lp-gold)">{{worldDate}}</span><span>·</span>{{/if}}{{#if edited}}<span style="font-style:italic">bearbeitet</span><span>·</span>{{/if}}
+            <span>{{#if voice}}{{when}}{{else}}{{#if ../isGroup}}{{author}} · {{/if}}{{when}}{{/if}}</span>
+            {{#if pinLabel}}<span class="pin-tag"><span class="ph">{{#if pinImg}}<img src="{{pinImg}}" alt="">{{else}}{{pinInit}}{{/if}}</span>{{pinLabel}}</span>{{/if}}
+            {{#if ../isArchive}}<span>· {{#if isGroupNote}}Gruppe{{else}}privat{{/if}}</span>{{/if}}
+            <span style="flex:1"></span>
+            {{#if archived}}
+              {{#if canArchive}}<button type="button" class="textbtn" style="font-size:13px" data-action="archiveNote" data-off="1" data-kind="{{kind}}" data-id="{{id}}" data-author="{{authorId}}">Wiederherstellen</button>{{/if}}
+            {{else}}
+              {{#if mine}}<button type="button" class="textbtn" style="font-size:13px" data-action="editNote" data-kind="{{kind}}" data-id="{{id}}">Bearbeiten</button>{{/if}}
+              {{#if canArchive}}<button type="button" class="textbtn" style="font-size:13px" data-action="archiveNote" data-kind="{{kind}}" data-id="{{id}}" data-author="{{authorId}}">Archivieren</button>{{/if}}
+              {{#if canShare}}<button type="button" class="textbtn" style="font-size:13px" data-action="shareNote" data-id="{{id}}" title="Als Gruppennotiz für alle sichtbar machen">Freigeben</button>{{/if}}
+            {{/if}}
+            {{#if canDelete}}<button type="button" class="textbtn" style="font-size:13px" data-action="deleteNote" data-kind="{{kind}}" data-id="{{id}}" data-author="{{authorId}}">Löschen</button>{{/if}}
+          </div>
+        </div>
+      </article>
+      {{/each}}
+    </div>
+    {{#if empty}}<p class="lp-empty ts">{{emptyText}}</p>{{/if}}
+  </main>
+  <aside class="col" data-align=".frame, .listrow" style="flex:0 1 320px;min-width:280px;gap:20px">
+    <section class="frame">
+      <h3 class="cap" style="margin-bottom:10px">Angeheftet an</h3>
+      <div class="col" style="gap:6px">{{#each pins}}<button type="button" class="chip {{#if active}}on{{/if}}" data-action="filter" data-key="pin" data-value="{{key}}" style="display:flex;justify-content:space-between;width:100%;text-align:left"><span>{{label}}</span><span style="font-style:italic">{{n}}</span></button>{{/each}}</div>
+    </section>
+    <section class="frame">
+      <h3 class="cap" style="margin-bottom:8px">Wer sieht was?</h3>
+      <p style="font-size:14px;line-height:1.5;color:#D9D2C2;margin-bottom:8px"><strong style="color:#fff">Spielernotizen</strong> siehst nur du (optional auch der SL).</p>
+      <p style="font-size:14px;line-height:1.5;color:#D9D2C2"><strong style="color:#fff">Gruppennotizen</strong> sieht die ganze Gruppe. Löschen können nur Verfasser und SL.</p>
+      <p style="font-size:14px;line-height:1.5;color:#D9D2C2;margin-top:8px"><strong style="color:#fff">Aussagen</strong> und <strong style="color:#fff">Gerüchte</strong> trägt der SL ein. Sie sieht die ganze Gruppe.</p>
+    </section>
+  </aside>
+</div>

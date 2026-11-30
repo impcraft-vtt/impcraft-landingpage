@@ -1,0 +1,67 @@
+{{#if reading}}
+<div class="lore-reader">
+  <header class="lore-head">
+    <button type="button" class="textbtn" data-action="back" style="font-size:15px">← Zurück zu {{sel.catName}}</button>
+    <div class="cap ts" style="margin-top:10px">{{sel.catName}}</div>
+    <h1 class="ts" style="margin-top:4px;font-size:40px;font-weight:500;color:#fff;line-height:1.1">{{sel.name}}</h1>
+  </header>
+  <div class="lore-body">
+    <div class="frame lore-textwrap">
+      <article class="lore-text" data-lore-scroll>
+        {{#each sel.sections}}
+        <section class="lore-sec" data-sec="{{id}}">
+          {{#if ../sel.multi}}<h2 class="lore-sec-title"><span class="n">{{n}}</span>{{name}}</h2>{{/if}}
+          {{#if image}}<figure class="lore-fig"><img src="{{src}}" alt="{{name}}">{{#if caption}}<figcaption>{{caption}}</figcaption>{{/if}}</figure>
+          {{else}}<div class="prose">{{{html}}}</div>{{/if}}
+        </section>
+        {{else}}<p class="dim" style="font-style:italic">Diese Seite ist noch leer.</p>{{/each}}
+      </article>
+    </div>
+    <aside class="lore-side">
+      {{#if sel.multi}}<section class="frame">
+        <h3 class="cap" style="margin-bottom:8px">Inhalt</h3>
+        <ol class="lp-toc">{{#each sel.sections}}<li class="{{#if @first}}on{{/if}}" role="button" tabindex="0" data-action="loreJump" data-sec="{{id}}"><span class="n">{{n}}</span><span>{{name}}</span></li>{{/each}}</ol>
+      </section>{{/if}}
+      <section class="frame">
+        {{#if sel.source}}<h3 class="cap" style="margin-bottom:8px">Erfahren</h3><p style="margin-bottom:12px;font-size:15px">{{sel.source}}</p>{{/if}}
+        <h3 class="cap" style="margin-bottom:8px">Verknüpft</h3>
+        {{#each sel.links}}<div style="font-size:15px;color:var(--lp-gold)">{{name}}</div>{{else}}<p class="dim" style="font-style:italic;font-size:14px">Keine Verknüpfungen.</p>{{/each}}
+      </section>
+    </aside>
+  </div>
+</div>
+{{else}}
+<main class="col" style="gap:18px">
+  <div class="head"><h1 class="lp-h1 ts">Lore</h1><input type="text" data-search="lore" value="{{search}}" placeholder="Suche im Weltwissen …" style="width:260px"></div>
+  {{#unless hasFolder}}<p class="lp-empty ts">Kein Lore-Ordner gewählt (Verwaltung › Datenquellen).</p>{{/unless}}
+  <div class="grid4">
+    {{#each tiles}}
+    <div role="button" tabindex="0" class="card {{#if active}}sel{{/if}}" data-action="lpTab" data-tab="{{id}}" style="position:relative;height:150px;background:#0F1828 url('{{mood}}') center/cover">
+      <span style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,22,.35),rgba(8,12,22,.92))"></span>
+      <span style="position:absolute;left:14px;right:14px;bottom:12px">
+        <span class="ra" style="display:block;font-size:24px;margin-bottom:6px">{{icon}}</span>
+        <span style="display:block;font-size:22px;font-weight:500;color:#fff">{{name}}</span>
+        <span style="display:block;font-size:13px;font-style:italic;color:var(--lp-gold)">{{count}} Einträge</span>
+      </span>
+      {{#if ../isGM}}<button type="button" class="textbtn lore-img" data-action="setLoreImage" data-folder="{{id}}" title="Bild für diese Kategorie wählen">Bild …</button>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  <h2 class="cap ts" style="margin-top:4px">{{listHead}}</h2>
+  <div class="col" style="gap:8px">
+    {{#each items}}
+    <div class="listrow" {{#if known}}data-action="read" data-id="{{id}}"{{else}}style="cursor:default"{{/if}}>
+      <span class="ph thumb ra" style="font-size:24px">{{icon}}</span>
+      <span style="flex:1;min-width:0">
+        <span class="t" style="font-size:18px{{#if rumor}};font-style:italic{{/if}}">{{#if rumor}}„{{name}}“{{else}}{{name}}{{/if}}</span>
+        <span class="muted" style="display:block;font-size:13px">{{sub}}</span>
+      </span>
+      {{#if rumor}}
+        {{#if ../isGM}}<button type="button" class="tag {{status.cls}}" data-action="rumor" data-id="{{id}}" style="background:none;cursor:pointer" title="Status umschalten">{{status.label}}</button>
+        {{else}}<span class="tag {{status.cls}}">{{status.label}}</span>{{/if}}
+      {{else}}<span class="tag" style="border:0;color:var(--lp-gold)">{{catName}}</span>{{/if}}
+    </div>
+    {{else}}{{#if hasFolder}}<p class="lp-empty ts">Noch nichts freigegeben.</p>{{/if}}{{/each}}
+  </div>
+</main>
+{{/if}}

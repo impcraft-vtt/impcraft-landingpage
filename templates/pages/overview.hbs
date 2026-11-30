@@ -1,0 +1,68 @@
+<div class="ov-block">
+  <main class="ov-main">
+    {{#if chapter}}
+      <div class="cap ts">{{chapter.label}}</div>
+      <h1 class="ts" style="margin-top:6px;font-size:54px;font-weight:500;color:#fff;line-height:1.05">{{chapter.name}}</h1>
+      {{#if chapter.teaser}}<p class="ts" style="margin-top:12px;max-width:60ch;font-size:19px;line-height:1.55;font-style:italic">{{chapter.teaser}}</p>{{/if}}
+    {{else}}
+      <p class="lp-empty ts">Noch kein Kapitel angelegt (Verwaltung › Startseite).</p>
+    {{/if}}
+    <div class="lp-divider" aria-hidden="true" style="width:260px;margin:22px 0"></div>
+    {{#if recap}}
+      <div class="cap ts">Was bisher geschah · Sitzung {{recap.no}}</div>
+      <h2 class="ts" style="margin:4px 0 {{#if recap.byline}}2px{{else}}10px{{/if}};font-size:28px;font-weight:500;color:#fff">{{recap.title}}</h2>
+      {{#if recap.byline}}<p class="ts chron-byline" style="margin-bottom:10px">{{recap.byline}}</p>{{/if}}
+      {{#if recap.image}}<div class="ov-hero"><img src="{{recap.image}}" alt=""></div>{{/if}}
+      {{#if recap.empty}}<p class="dim ts" style="font-style:italic">Noch kein Text geschrieben.</p>
+      {{else}}<div class="recap-text prose ts">{{{recap.html}}}</div>{{/if}}
+      <a class="ts" data-action="nav" data-page="chronicle" style="font-size:17px;font-style:italic">Weiterlesen in der Chronik →</a>
+    {{/if}}
+  </main>
+
+  <aside class="ov-side col" data-align=".frame, .cap">
+    <section class="frame ov-sched">
+      <span class="ph thumb ra" style="width:48px;height:48px;font-size:24px">{{schedule.icon}}</span>
+      <dl>
+        <dt>Nächste Sitzung</dt><dd>{{schedule.next}}</dd>
+        {{#if schedule.ingame}}<dt>Ingame</dt><dd>{{schedule.ingame}}</dd>{{/if}}
+      </dl>
+    </section>
+    {{#if party.length}}<section class="frame">
+      <div class="cap" style="margin-bottom:10px">Die Gruppe</div>
+      <div class="ov-party">{{#each party}}<a data-action="goto" data-page="group" data-id="{{id}}" title="{{name}}">
+        <span class="ph">{{#if img}}<img src="{{img}}" alt="">{{else}}{{init}}{{/if}}</span>
+        {{#if showHp}}<span class="ov-hp"><span class="{{#if low}}low{{/if}}" style="width:{{pct}}%"></span></span>{{/if}}
+        <span class="nm">{{name}}</span></a>{{/each}}</div>
+    </section>{{/if}}
+    {{#if quest}}
+    <a class="frame" data-action="goto" data-page="quests" data-id="{{quest.id}}" style="display:block">
+      <div class="cap">Aktiver Auftrag</div>
+      <div style="font-size:28px;font-weight:500;color:#fff;line-height:1.15;margin-top:4px">{{quest.name}}</div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:8px;font-size:14px;color:#D9D2C2">
+        {{#each quest.pips}}<img class="pip" src="{{src}}" alt="">{{/each}}
+        {{#if quest.more}}<span style="margin-left:8px">+{{quest.more}} weitere aktiv</span>{{/if}}
+      </div>
+    </a>
+    {{/if}}
+    <section class="frame">
+      <div class="cap" style="margin-bottom:10px">{{#if news.length}}Neu seit der letzten Sitzung{{else}}{{#if recent.length}}Zuletzt freigegeben{{else}}Neu seit der letzten Sitzung{{/if}}{{/if}}</div>
+      <div class="sep">
+        {{#each news}}
+        <a data-action="goto" data-page="{{page}}" data-id="{{id}}" style="display:flex;align-items:center;gap:12px;padding:7px 2px">
+          {{#if hasImg}}<span class="ph thumb" style="width:36px;height:36px"><img src="{{img}}" alt=""></span>
+          {{else}}<span class="ph thumb ra" style="width:36px;height:36px;font-size:18px">{{icon}}</span>{{/if}}
+          <span style="flex:1;min-width:0;font-size:16px;color:#fff;line-height:1.2">{{name}}</span>
+          <span class="tag" style="border:0;color:var(--lp-gold)">{{label}}</span>
+        </a>
+        {{else}}{{#each recent}}
+        <a data-action="goto" data-page="{{page}}" data-id="{{id}}" style="display:flex;align-items:center;gap:12px;padding:7px 2px">
+          {{#if hasImg}}<span class="ph thumb" style="width:36px;height:36px"><img src="{{img}}" alt=""></span>
+          {{else}}<span class="ph thumb ra" style="width:36px;height:36px;font-size:18px">{{icon}}</span>{{/if}}
+          <span style="flex:1;min-width:0;font-size:16px;color:#fff;line-height:1.2">{{name}}</span>
+          <span class="tag" style="border:0;color:var(--lp-gold)">{{label}}</span>
+        </a>
+        {{else}}<p class="dim" style="font-style:italic">Noch nichts Neues.</p>{{/each}}{{/each}}
+      </div>
+    </section>
+  </aside>
+</div>
