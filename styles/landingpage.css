@@ -225,7 +225,7 @@
 #impcraft-landingpage .pin-box { position: relative; }
 #impcraft-landingpage .pin-search { width: 260px; }
 #impcraft-landingpage .pin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border: 1px solid rgba(201,161,90,.6); background: rgba(150,112,58,.25); color: #fff; font-size: 14px; }
-#impcraft-landingpage .pin-pop { position: absolute; right: 0; left: auto; top: calc(100% + 4px); z-index: 20; width: min(420px, 70vw); max-height: 360px; display: flex; flex-direction: column; background: #0D1729; border: 1px solid rgba(201,161,90,.55); box-shadow: 0 10px 24px rgba(0,0,0,.6); }
+#impcraft-landingpage .pin-pop { position: absolute; left: 0; top: calc(100% + 4px); z-index: 20; width: min(420px, 70vw); max-height: 360px; display: flex; flex-direction: column; background: #0D1729; border: 1px solid rgba(201,161,90,.55); box-shadow: 0 10px 24px rgba(0,0,0,.6); }
 #impcraft-landingpage .pin-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid rgba(201,161,90,.25); }
 #impcraft-landingpage .pin-filters .chip { height: auto; min-height: 0; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
 #impcraft-landingpage [hidden], .lp-editor-app [hidden], .lp-dlg-img [hidden] { display: none !important; }
@@ -379,3 +379,6 @@
 .application.lp-editor-app prose-mirror menu, .application.lp-editor-app prose-mirror .editor-menu { background: var(--lp-win-2); border-bottom: 1px solid rgba(201,161,90,.25); }
 .application.lp-editor-app button, .application.lp-linkpicker-app button, .application.lp-gallery-app button { background: rgba(14,22,40,.9); border: 1px solid var(--lp-line); color: #F3E2B8; }
 .application.lp-editor-app button:hover, .application.lp-linkpicker-app button:hover, .application.lp-gallery-app button:hover { background: rgba(201,161,90,.22); }
+
+/* the composer frame must stack above the note list so the pin list is not covered */
+#impcraft-landingpage .frame:has([data-pinpick]) { z-index: 5; }

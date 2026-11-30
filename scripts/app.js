@@ -65,7 +65,15 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if (li) chip.querySelector(".pin-chip-label").textContent = `${li.dataset.label}`;
       pop.hidden = true; search.value = "";
     };
-    search.addEventListener("focus", () => { pop.hidden = false; filter(); });
+    // Keep the list inside the surrounding frame: open to the right, shift left only as far as needed.
+    const place = () => {
+      pop.style.left = "0px"; pop.style.right = "auto";
+      const frame = root.closest(".frame")?.getBoundingClientRect(); if (!frame) return;
+      const r = pop.getBoundingClientRect();
+      const over = r.right - (frame.right - 12);
+      if (over > 0) pop.style.left = `${-Math.min(over, r.left - frame.left - 12)}px`;
+    };
+    search.addEventListener("focus", () => { pop.hidden = false; filter(); place(); });
     search.addEventListener("input", filter);
     search.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { pop.hidden = true; search.blur(); } if (ev.key === "Enter") { ev.preventDefault(); choose(items.find((li) => !li.hidden)); } });
     root.querySelectorAll("[data-pin-filter]").forEach((b) => b.addEventListener("mousedown", (ev) => {
@@ -112,8 +120,11 @@ export class LandingpageApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (title) {
       // Measure again once the web font is in: the fallback font is narrower and would leave the title too large.
       const fitTitle = () => {
+        // Width of the widest line box (an over-long word sticks out of the element) plus a little air.
+        const range = document.createRange(); range.selectNodeContents(title);
+        const wide = () => range.getBoundingClientRect().width > title.clientWidth - 6;
         let size = 32; title.style.fontSize = `${size}px`;
-        while (title.scrollWidth > title.clientWidth - 6 && size > 18) title.style.fontSize = `${--size}px`;
+        while (wide() && size > 18) title.style.fontSize = `${--size}px`;
       };
       fitTitle();
       document.fonts?.ready?.then(() => { if (title.isConnected) fitTitle(); });

@@ -1,4 +1,4 @@
-# Impcraft · Landingpage (v0.2.1)
+# Impcraft · Landingpage (v0.2.2)
 
 Spieler-Startseite als Vollbild-Overlay für Foundry VTT V13/V14 mit dnd5e 6.x.
 Liest Campaign-Codex-Einträge (NSC, Orte, Regionen, Fraktionen, Quests) und die Charakterbögen.
@@ -77,6 +77,7 @@ Unsichtbare Ziele (`visible: false`) bleiben verborgen.
 - Icon-Schrift **RPG Awesome** (https://github.com/nagoshiashumari/Rpg-Awesome): SIL Open Font License 1.1 (`assets/fonts/RPG-Awesome-OFL.txt`). Auch die Symbole in den Haltungs-Medaillons stammen daraus.
 
 ## Änderungen
+- **0.2.2** – Live-Test-Fixes: Kampagnentitel wurde zu klein (Messung korrigiert) · Anheften-Liste bleibt im Kasten und liegt über den Notizen.
 - **0.2.1** – Fraktionen mit eigener Detailseite wie Personen und Orte: Beschreibung aus Campaign Codex, Gesamtruf und Einzelruf, bekannte Mitglieder mit Rolle und Haltung, Orte, verbundene Fraktionen, Quests, Chronik, angeheftete Notizen und Gerüchte · NSC-Fraktionen werden aus allen Codex-Verknüpfungen erkannt · Chronik-Detail: „freigeben“ direkt am Eintrag, Zurück-Link heißt „Zurück zur Chronik“ · Anheften-Suche bleibt im Kasten · Kampagnentitel passt sich nach dem Laden der Schrift an · Editor-, Auswahl- und Bildfenster im Landingpage-Blau · Fraktionsbilder (Icons) überdecken das Ruf-Abzeichen nicht mehr.
 - **0.2.0** – Umbenannt in `impcraft-landingpage` (Marke Impcraft, GitHub-Repo mit Manifest-URL) · alle UI-Grafiken neu und selbst gezeichnet als SVG (Rahmen mit unterbrochener Goldlinie, Buttons, HP-Leiste, Trenner, RK-Schild, Ziel-Sterne, Haltungs-Medaillons) · keine Adobe-Stock-Grafiken mehr. Hinweis: Einstellungen und Notizen aus `landingpage-hub` werden nicht übernommen; das alte Modul bitte deinstallieren.
 - **0.1.44** – Letzter Stand als `landingpage-hub` (nur privat).
