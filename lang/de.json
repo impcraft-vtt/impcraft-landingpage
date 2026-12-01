@@ -466,6 +466,13 @@
     "ZurueckZumSpielEsc": "Zurück zum Spiel (Esc)",
     "ZurueckZurChronik": "← Zurück zur Chronik",
     "Zustand": "Zustand",
-    "CalDate": "{d}. {month} {year}"
+    "CalDate": "{d}. {month} {year}",
+    "NofM": "{n} von {m}",
+    "Coin": {
+      "pp": "PM",
+      "gp": "GM",
+      "sp": "SM",
+      "cp": "KM"
+    }
   }
 }

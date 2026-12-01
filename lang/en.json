@@ -466,6 +466,13 @@
     "ZurueckZumSpielEsc": "Back to the game (Esc)",
     "ZurueckZurChronik": "← Back to the chronicle",
     "Zustand": "Condition",
-    "CalDate": "{d} {month} {year}"
+    "CalDate": "{d} {month} {year}",
+    "NofM": "{n} of {m}",
+    "Coin": {
+      "pp": "pp",
+      "gp": "gp",
+      "sp": "sp",
+      "cp": "cp"
+    }
   }
 }

@@ -1,4 +1,10 @@
-import { MODULE_ID, getSetting, safe, fromUuidSafe } from "../util.js";
+import { MODULE_ID, getSetting, safe, fromUuidSafe, t } from "../util.js";
+
+/** Coin abbreviation as dnd5e shows it in the user's language (pp/gp/… or PM/GM/…). */
+function currencyAbbr(k) {
+  const a = CONFIG.DND5E?.currencies?.[k]?.abbreviation;
+  return a ? game.i18n.localize(a) : t(`Coin.${k}`);
+}
 
 /** The configured dnd5e group actor (if any). */
 export function groupActor() {
@@ -82,7 +88,7 @@ export function portrait(actor) {
 export function coins() {
   const c = safe(() => groupActor().system.currency, null);
   if (!c) return null;
-  return ["pp", "gp", "sp", "cp"].map((k) => ({ k: { pp: "PM", gp: "GM", sp: "SM", cp: "KM" }[k], v: Number(c[k]) || 0 }));
+  return ["pp", "gp", "sp", "cp"].map((k) => ({ k: currencyAbbr(k), v: Number(c[k]) || 0 }));
 }
 
 /** Renown scores of a dnd5e faction actor: Map(actorUuid -> score). */

@@ -314,7 +314,7 @@ export async function people(state) {
     .sort((a, b) => (b.known - a.known) || a.name.localeCompare(b.name))
     .map((p) => ({ ...p, j: undefined, place: undefined }));
   const chips = [["all", t("All")], ["known", t("Met")], ["heard", t("HeardOf")]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
-  const base = { list, chips, search: st.search || "", count: `${list.length} von ${all.length}` };
+  const base = { list, chips, search: st.search || "", count: t("NofM", { n: list.length, m: all.length }) };
 
   const row = st.mode === "read" ? all.find((p) => p.id === st.sel) : null;
   if (!row) return { ...base, reading: false };
@@ -417,7 +417,7 @@ export async function factions(state) {
   const list = all.filter((f) => keep(f) && matches(f.name, st.search)).sort((a, b) => b.avg - a.avg || a.name.localeCompare(b.name))
     .map((f) => ({ id: f.id, name: f.name, img: f.img, icon: f.icon, tier: f.tier, kind: f.kind, members: factionNPCs(f.j).length }));
   const chips = [["all", t("All")], ["pos", t("Tier.friendly")], ["neu", t("Tier.neutral")], ["neg", t("Tier.hostile")]].map(([k, l]) => ({ key: k, label: l, active: k === filter }));
-  const base = { list, chips, search: st.search || "", shield: UI("shield.svg"), count: `${list.length} von ${all.length}` };
+  const base = { list, chips, search: st.search || "", shield: UI("shield.svg"), count: t("NofM", { n: list.length, m: all.length }) };
 
   const row = st.mode === "read" ? all.find((f) => f.id === st.sel) : null;
   if (!row) return { ...base, reading: false };
